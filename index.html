@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BandBoost AI — IELTS Mastery Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom utilities for 3D flashcards and smooth UI */
+    .perspective-1000 { perspective: 1000px; }
+    .transform-style-3d { transform-style: preserve-3d; }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+    .word-token {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 1px 2px;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .word-token:hover {
+      background-color: rgba(99, 102, 241, 0.18);
+      color: #4f46e5;
+    }
+    .dark .word-token:hover {
+      background-color: rgba(129, 140, 248, 0.25);
+      color: #a5b4fc;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (No alert() used anywhere) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('dashboard')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-violet-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-brand-500/20">
+            B+
+          </div>
+          <div>
+            <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-violet-600 dark:from-brand-400 dark:to-violet-400">BandBoost AI</span>
+            <span class="hidden sm:inline-block ml-1.5 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300">IELTS 9.0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Pills -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl">
+        <button data-tab="writing" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>✍️</span> <span data-i18n="nav_writing">Writing Lab</span>
+        </button>
+        <button data-tab="reading" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>📖</span> <span data-i18n="nav_reading">Smart Reading</span>
+        </button>
+        <button data-tab="speaking" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>🎙️</span> <span data-i18n="nav_speaking">Speaking Coach</span>
+        </button>
+        <button data-tab="vocab" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>🧠</span> <span data-i18n="nav_vocab">Vocab & Cards</span>
+        </button>
+        <button data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+          <span>📊</span> <span data-i18n="nav_dashboard">Band Calc & Hub</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Language Toggle (EN/UZ) + Dark Mode Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700">
+          <button id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-sm">EN</button>
+          <button id="lang-uz" onclick="setLanguage('uz')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-500 dark:text-slate-400">UZ</button>
+        </div>
+
+        <button id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Toggle Dark/Light Mode">
+          <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-nav" class="hidden lg:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1">
+      <button data-tab="writing" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">✍️ <span data-i18n="nav_writing">Writing Lab</span></button>
+      <button data-tab="reading" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">📖 <span data-i18n="nav_reading">Smart Reading</span></button>
+      <button data-tab="speaking" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">🎙️ <span data-i18n="nav_speaking">Speaking Coach</span></button>
+      <button data-tab="vocab" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">🧠 <span data-i18n="nav_vocab">Vocab & Cards</span></button>
+      <button data-tab="dashboard" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5">📊 <span data-i18n="nav_dashboard">Band Calc & Hub</span></button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =====================================================================
+         MODULE 1: AI WRITING LAB (TASK 1 & TASK 2 EVALUATOR)
+    ====================================================================== -->
+    <section id="tab-writing" class="module-section space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight" data-i18n="writing_title">AI Writing Lab & Examiner</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="writing_sub">Official IELTS 4-criteria grading, inline corrections & Band 8.5+ model rewrites.</p>
+        </div>
+
+        <!-- Task Switcher & Timer -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button id="btn-task1" onclick="selectWritingTask('task1')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-sm">Task 1 (Academic)</button>
+            <button id="btn-task2" onclick="selectWritingTask('task2')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-400">Task 2 (Essay)</button>
+          </div>
+
+          <div class="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 px-3.5 py-2 rounded-xl">
+            <span class="text-amber-600 dark:text-amber-400 text-sm">⏱️</span>
+            <span id="writing-timer" class="font-mono font-bold text-sm text-amber-800 dark:text-amber-300">20:00</span>
+            <button id="writing-timer-toggle" onclick="toggleWritingTimer()" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-amber-200/70 dark:bg-amber-800/60 text-amber-900 dark:text-amber-200 hover:opacity-80">Start</button>
+            <button onclick="resetWritingTimer()" class="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300" title="Reset">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Prompt + Chart / Selector -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span id="writing-task-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">Academic Task 1 • Min 150 Words</span>
+              <select id="writing-prompt-select" onchange="changeWritingPrompt()" class="text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 max-w-[190px] truncate focus:outline-none focus:ring-2 focus:ring-brand-500">
+              </select>
+            </div>
+
+            <!-- Custom Prompt Input (visible when Custom selected) -->
+            <div id="custom-prompt-box" class="hidden space-y-2">
+              <label class="text-xs font-semibold text-slate-500">Enter your own IELTS Essay Prompt:</label>
+              <textarea id="custom-prompt-input" rows="3" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Paste any IELTS Task 1 or Task 2 question here..."></textarea>
+            </div>
+
+            <div id="writing-prompt-text" class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/70 dark:border-slate-700/70 font-medium">
+            </div>
+
+            <!-- Interactive SVG Chart Container for Task 1 -->
+            <div id="task1-chart-wrapper" class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+              <div class="flex items-center justify-between mb-2">
+                <span id="chart-title" class="text-xs font-bold text-slate-600 dark:text-slate-300"></span>
+                <span class="text-[11px] text-slate-400">Interactive Data Chart</span>
+              </div>
+              <div id="task1-svg-container" class="w-full overflow-x-auto"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="loadSampleEssay()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5">
+                <span>⚡</span> <span data-i18n="btn_load_sample">Load Sample Essay</span>
+              </button>
+              <button onclick="clearEssay()" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/40 text-slate-600 hover:text-rose-600 dark:text-slate-400 transition-colors">
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Essay Editor & Evaluation Results -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-200" data-i18n="your_response">Your Response</span>
+              <div class="flex items-center gap-3">
+                <span id="word-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 / 150 words</span>
+              </div>
+            </div>
+
+            <!-- Word target progress bar -->
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="word-progress-bar" class="h-full bg-brand-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <textarea id="essay-input" oninput="updateWordCount()" rows="11" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 text-sm sm:text-base leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none resize-y" placeholder="Start writing your IELTS response here..."></textarea>
+
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-xs text-slate-400" data-i18n="ai_hint">Powered by Gemini AI • Detailed Band Score & Corrections</p>
+              <button id="evaluate-btn" onclick="evaluateEssayWithAI()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-violet-600 hover:from-brand-700 hover:to-violet-700 text-white font-semibold text-sm shadow-lg shadow-brand-500/25 transition-all flex items-center gap-2">
+                <span>✨</span> <span data-i18n="btn_evaluate">Evaluate Essay</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div id="writing-loading" class="hidden bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 animate-pulse">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-brand-100 dark:bg-brand-900/40"></div>
+              <div class="space-y-2 flex-1">
+                <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/3"></div>
+                <div class="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+              <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+              <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+              <div class="h-16 bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+            </div>
+            <p class="text-xs text-center text-brand-600 dark:text-brand-400 font-medium">Examiner AI is analyzing grammar, lexical range, coherence & task response...</p>
+          </div>
+
+          <!-- AI Evaluation Result Card -->
+          <div id="writing-result" class="hidden bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <!-- Top Band Score Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex flex-col items-center justify-center shadow-lg shadow-emerald-500/20">
+                  <span class="text-[10px] font-bold uppercase tracking-wider opacity-90">Band</span>
+                  <span id="res-overall-band" class="text-2xl font-extrabold leading-none">7.5</span>
+                </div>
+                <div>
+                  <h3 class="font-bold text-lg">Examiner Assessment Report</h3>
+                  <p id="res-summary" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Criteria Breakdown -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Task Response</div>
+                <div id="res-tr" class="text-xl font-extrabold text-brand-600 dark:text-brand-400 mt-1">7.5</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Coherence</div>
+                <div id="res-cc" class="text-xl font-extrabold text-brand-600 dark:text-brand-400 mt-1">7.5</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Lexical Resource</div>
+                <div id="res-lr" class="text-xl font-extrabold text-brand-600 dark:text-brand-400 mt-1">7.0</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60">
+                <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Grammar</div>
+                <div id="res-gra" class="text-xl font-extrabold text-brand-600 dark:text-brand-400 mt-1">7.5</div>
+              </div>
+            </div>
+
+            <!-- Inline Corrections -->
+            <div class="space-y-2.5">
+              <h4 class="text-sm font-bold flex items-center gap-2">🔍 Key Corrections & Improvements</h4>
+              <div id="res-corrections" class="space-y-2"></div>
+            </div>
+
+            <!-- Vocabulary Upgrades -->
+            <div class="space-y-2.5">
+              <h4 class="text-sm font-bold flex items-center gap-2">💎 Band 8.5+ Vocabulary Upgrades</h4>
+              <div id="res-vocab-upgrades" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- Model Answer -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold flex items-center gap-2">🏆 Band 8.5+ Model Rewrite</h4>
+                <button onclick="copyModelEssay()" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Copy Text</button>
+              </div>
+              <div id="res-model-essay" class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/70 dark:border-emerald-800/50 text-sm leading-relaxed text-slate-700 dark:text-slate-300 whitespace-pre-line"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 2: INTERACTIVE SMART READING & CLICK-TO-DEFINE
+    ====================================================================== -->
+    <section id="tab-reading" class="module-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight" data-i18n="reading_title">Smart Academic Reading</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="reading_sub">Click ANY word in the passage for instant English/Uzbek definitions & Band 8 synonyms.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="reading-passage-tabs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Passage Column -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Academic Reading Passage</span>
+              <h2 id="reading-title-heading" class="text-lg sm:text-xl font-bold mt-0.5"></h2>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 font-medium">👆 Click any word</span>
+          </div>
+          <div id="reading-passage-body" class="space-y-4 text-sm sm:text-base leading-8 text-slate-700 dark:text-slate-300 select-text"></div>
+        </div>
+
+        <!-- Questions Column -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base">Comprehension Questions</h3>
+              <span id="reading-score-badge" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300"></span>
+            </div>
+
+            <div id="reading-questions-list" class="space-y-5"></div>
+
+            <div class="flex gap-3 pt-2">
+              <button onclick="gradeReadingQuiz()" class="flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-md shadow-brand-500/20 transition-all">
+                Check Answers
+              </button>
+              <button onclick="resetReadingQuiz()" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Click-to-Define Floating Modal / Drawer -->
+      <div id="word-Inspector-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 relative">
+          <button onclick="closeWordModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white">✕</button>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h3 id="modal-word" class="text-2xl font-extrabold text-brand-600 dark:text-brand-400"></h3>
+              <button onclick="speakCurrentModalWord()" class="p-1.5 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-300 hover:opacity-80" title="Listen pronunciation">🔊</button>
+            </div>
+            <span id="modal-pos" class="text-xs font-semibold uppercase tracking-wider text-slate-400"></span>
+          </div>
+
+          <div id="modal-word-loading" class="py-4 text-center text-sm text-slate-500 animate-pulse">Looking up academic definition & Uzbek translation...</div>
+
+          <div id="modal-word-content" class="space-y-3 text-sm">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80">
+              <div class="text-[11px] font-bold uppercase text-slate-400">English Definition</div>
+              <p id="modal-def-en" class="mt-0.5 text-slate-800 dark:text-slate-200 font-medium"></p>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/50">
+              <div class="text-[11px] font-bold uppercase text-indigo-500 dark:text-indigo-400">O'zbekcha Tarjima</div>
+              <p id="modal-def-uz" class="mt-0.5 text-slate-900 dark:text-white font-semibold"></p>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Band 8.0+ Synonyms</div>
+              <div id="modal-synonyms" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <button id="save-word-btn" onclick="saveModalWordToFlashcards()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+            <span>➕</span> Save to My Flashcards
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 3: AI SPEAKING COACH (PARTS 1, 2 & 3)
+    ====================================================================== -->
+    <section id="tab-speaking" class="module-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight" data-i18n="speaking_title">AI Speaking Coach (Parts 1–3)</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="speaking_sub">Practice with voice recognition or text, get Band 8.5 idiom upgrades & native audio playback.</p>
+        </div>
+
+        <!-- Topic Selector -->
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-semibold text-slate-500">Topic:</label>
+          <select id="speaking-topic-select" onchange="renderSpeakingTopic()" class="rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Part Selector & Cue Card -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+              <button onclick="setSpeakingPart(1)" id="sp-part-1" class="sp-part-btn py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-xs">Part 1</button>
+              <button onclick="setSpeakingPart(2)" id="sp-part-2" class="sp-part-btn py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400">Part 2 (Cue)</button>
+              <button onclick="setSpeakingPart(3)" id="sp-part-3" class="sp-part-btn py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400">Part 3</button>
+            </div>
+
+            <div id="speaking-prompt-card" class="p-4 rounded-xl bg-gradient-to-br from-brand-50 to-indigo-50/60 dark:from-slate-800 dark:to-slate-800/70 border border-brand-100 dark:border-slate-700 space-y-3"></div>
+
+            <!-- Part 2 Prep & Talk Timers -->
+            <div id="part2-timers" class="hidden grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/50 text-center">
+                <div class="text-[11px] font-bold text-amber-700 dark:text-amber-300">1-Min Prep Timer</div>
+                <div id="prep-timer-display" class="font-mono font-extrabold text-lg text-amber-800 dark:text-amber-200 my-1">01:00</div>
+                <button onclick="startSpeakingCountdown('prep', 60)" class="text-xs font-semibold px-3 py-1 rounded-lg bg-amber-500 text-white hover:bg-amber-600">Start Prep</button>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/50 text-center">
+                <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">2-Min Talk Timer</div>
+                <div id="talk-timer-display" class="font-mono font-extrabold text-lg text-emerald-800 dark:text-emerald-200 my-1">02:00</div>
+                <button onclick="startSpeakingCountdown('talk', 120)" class="text-xs font-semibold px-3 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Start Talk</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Voice / Text Response & AI Speaking Feedback -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-bold">Your Spoken / Typed Answer</span>
+              <button id="mic-record-btn" onclick="toggleSpeechRecognition()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-2 transition-all">
+                <span id="mic-dot" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span id="mic-label">🎙️ Start Voice Input</span>
+              </button>
+            </div>
+
+            <textarea id="speaking-answer-input" rows="6" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 text-sm leading-relaxed focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Click 'Start Voice Input' and speak naturally, or type your answer here..."></textarea>
+
+            <div class="flex items-center justify-between gap-3">
+              <button onclick="document.getElementById('speaking-answer-input').value=''" class="text-xs font-semibold text-slate-500 hover:text-slate-700">Clear</button>
+              <button id="speaking-eval-btn" onclick="evaluateSpeakingWithAI()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-violet-600 hover:from-brand-700 hover:to-violet-700 text-white font-semibold text-sm shadow-lg shadow-brand-500/25 transition-all flex items-center gap-2">
+                <span>🎯</span> Analyze Speaking Response
+              </button>
+            </div>
+          </div>
+
+          <!-- Speaking Loading -->
+          <div id="speaking-loading" class="hidden bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-2 animate-pulse">
+            <div class="text-sm font-bold text-brand-600 dark:text-brand-400">Evaluating Fluency, Lexical Resource & Idiomatic Range...</div>
+          </div>
+
+          <!-- Speaking Evaluation Results -->
+          <div id="speaking-result" class="hidden bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+              <div class="flex items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-brand-600 text-white flex flex-col items-center justify-center font-extrabold">
+                  <span class="text-[10px] uppercase">Band</span>
+                  <span id="sp-res-band" class="text-xl">7.5</span>
+                </div>
+                <div>
+                  <h3 class="font-bold text-base">Speaking Coach Feedback</h3>
+                  <p id="sp-res-feedback" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Natural Band 8+ Idiom & Collocation Upgrades</h4>
+              <div id="sp-res-upgrades" class="space-y-2"></div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Native Band 8.5 Sample Answer</span>
+                <button onclick="playSampleSpeakingAudio()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <span>🔊</span> Listen Pronunciation
+                </button>
+              </div>
+              <p id="sp-res-sample" class="text-sm leading-relaxed text-slate-800 dark:text-slate-200"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 4: BAND 7–9 VOCABULARY & FLASHCARD TRAINER
+    ====================================================================== -->
+    <section id="tab-vocab" class="module-section hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight" data-i18n="vocab_title">Band 7–9 Vocabulary & Flashcards</h1>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="vocab_sub">3D interactive flashcards with Uzbek translations, audio pronunciation & quick quiz mode.</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="vocab-mode-cards" onclick="setVocabMode('cards')" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm">🗂️ Flashcards</button>
+          <button id="vocab-mode-quiz" onclick="setVocabMode('quiz')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">⚡ 5-Word Quiz</button>
+        </div>
+      </div>
+
+      <!-- Category Deck Pills -->
+      <div id="vocab-deck-pills" class="flex flex-wrap gap-2"></div>
+
+      <!-- Flashcard Interactive Stage -->
+      <div id="vocab-cards-stage" class="max-w-2xl mx-auto space-y-5">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+          <span id="card-counter">Card 1 of 6</span>
+          <span id="mastered-counter" class="text-emerald-600 dark:text-emerald-400">Mastered: 0</span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none h-72 sm:h-80">
+          <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+            <!-- Front -->
+            <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-lg">
+              <span id="fc-category-badge" class="text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-300 mb-4">Environment</span>
+              <h2 id="fc-word" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Mitigate</h2>
+              <p id="fc-pos" class="text-sm text-slate-400 mt-1 italic">verb • Band 8.0</p>
+              <button onclick="event.stopPropagation(); speakFlashcardWord()" class="mt-5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-900/40 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                🔊 Pronounce
+              </button>
+              <span class="absolute bottom-4 text-[11px] text-slate-400">Click card to flip ↻</span>
+            </div>
+
+            <!-- Back -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-brand-600 to-violet-700 text-white rounded-3xl p-8 flex flex-col justify-between shadow-xl">
+              <div class="space-y-3">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">English Meaning</div>
+                  <p id="fc-def" class="text-base sm:text-lg font-semibold mt-0.5"></p>
+                </div>
+                <div class="p-3 rounded-xl bg-white/15 backdrop-blur-xs">
+                  <div class="text-[11px] font-bold uppercase tracking-wider opacity-80">O'zbekcha Tarjimasi</div>
+                  <p id="fc-uz" class="text-base font-bold mt-0.5"></p>
+                </div>
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">Academic Example</div>
+                  <p id="fc-example" class="text-xs sm:text-sm italic opacity-95 mt-0.5"></p>
+                </div>
+              </div>
+              <span class="text-[11px] text-center opacity-75">Click card to flip back ↺</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Controls -->
+        <div class="flex items-center justify-between gap-3">
+          <button onclick="prevFlashcard()" class="px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">← Prev</button>
+          <button onclick="toggleMasteredCurrentCard()" id="fc-master-btn" class="flex-1 py-3 px-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-sm hover:bg-emerald-100">
+            ✓ Mark as Mastered
+          </button>
+          <button onclick="nextFlashcard()" class="px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Next →</button>
+        </div>
+      </div>
+
+      <!-- 5-Word Quiz Stage -->
+      <div id="vocab-quiz-stage" class="hidden max-w-2xl mx-auto bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+        <div id="vocab-quiz-container"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 5: OFFICIAL IELTS BAND CALCULATOR & STUDY DASHBOARD
+    ====================================================================== -->
+    <section id="tab-dashboard" class="module-section hidden space-y-6">
+      <div class="bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-xl">
+          <span class="text-xs font-bold uppercase tracking-widest bg-white/20 px-3 py-1 rounded-full">Official Rounding Rules</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight" data-i18n="dash_title">IELTS Band Calculator & Study Hub</h1>
+          <p class="text-sm text-indigo-100" data-i18n="dash_sub">Calculate your exact overall IELTS score (.25 rounds up to .5, .75 rounds up to next whole band) and review your AI study history.</p>
+        </div>
+        <div class="bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-5 text-center min-w-[170px] self-stretch md:self-auto flex flex-col justify-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-100">Overall Band Score</div>
+          <div id="calc-overall-display" class="text-5xl font-extrabold my-1">7.5</div>
+          <div id="calc-cefr-badge" class="text-xs font-semibold bg-white/20 px-2.5 py-0.5 rounded-full inline-block mx-auto">CEFR C1 • Very Good</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Sliders Card -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-lg">Adjust Module Scores</h2>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-slate-500">Target Band:</span>
+              <select id="target-band-select" onchange="recalculateOverallBand()" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold">
+                <option value="6.5">6.5</option>
+                <option value="7.0">7.0</option>
+                <option value="7.5">7.5</option>
+                <option value="8.0" selected>8.0</option>
+                <option value="8.5">8.5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Listening -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-sm font-semibold">
+                <span>🎧 Listening</span>
+                <span id="val-listening" class="text-brand-600 dark:text-brand-400 font-extrabold">8.0</span>
+              </div>
+              <input type="range" id="slider-listening" min="0" max="9" step="0.5" value="8.0" oninput="recalculateOverallBand()" class="w-full accent-brand-600 cursor-pointer" />
+            </div>
+
+            <!-- Reading -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-sm font-semibold">
+                <span>📖 Reading</span>
+                <span id="val-reading" class="text-brand-600 dark:text-brand-400 font-extrabold">7.5</span>
+              </div>
+              <input type="range" id="slider-reading" min="0" max="9" step="0.5" value="7.5" oninput="recalculateOverallBand()" class="w-full accent-brand-600 cursor-pointer" />
+            </div>
+
+            <!-- Writing -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-sm font-semibold">
+                <span>✍️ Writing</span>
+                <span id="val-writing" class="text-brand-600 dark:text-brand-400 font-extrabold">7.0</span>
+              </div>
+              <input type="range" id="slider-writing" min="0" max="9" step="0.5" value="7.0" oninput="recalculateOverallBand()" class="w-full accent-brand-600 cursor-pointer" />
+            </div>
+
+            <!-- Speaking -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-sm font-semibold">
+                <span>🎙️ Speaking</span>
+                <span id="val-speaking" class="text-brand-600 dark:text-brand-400 font-extrabold">7.5</span>
+              </div>
+              <input type="range" id="slider-speaking" min="0" max="9" step="0.5" value="7.5" oninput="recalculateOverallBand()" class="w-full accent-brand-600 cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Gap Analysis Box -->
+          <div id="gap-analysis-box" class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 text-xs sm:text-sm space-y-1"></div>
+        </div>
+
+        <!-- Study History & Saved Stats Card -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-lg">Recent Practice History</h2>
+            <button onclick="clearStudyHistory()" class="text-xs font-semibold text-slate-400 hover:text-rose-500">Clear History</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 text-center">
+              <div id="stat-essays-count" class="text-xl font-extrabold text-brand-600 dark:text-brand-400">0</div>
+              <div class="text-[11px] font-semibold text-slate-500">Essays Graded</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 text-center">
+              <div id="stat-saved-words" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+              <div class="text-[11px] font-semibold text-slate-500">Saved Words</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 text-center">
+              <div id="stat-reading-done" class="text-xl font-extrabold text-amber-600 dark:text-amber-400">0</div>
+              <div class="text-[11px] font-semibold text-slate-500">Readings Done</div>
+            </div>
+          </div>
+
+          <div id="history-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 mt-10 text-center text-xs text-slate-500 dark:text-slate-400">
+    BandBoost AI — IELTS Mastery Platform • Built for High-Scoring Candidates (EN / UZ)
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+
+  <!-- Authentication screen -->
+  <section id="auth-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl dark:bg-slate-900">
+      <div class="mb-6 flex items-center gap-3"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-violet-600 text-xl font-black text-white">B+</div><div><h1 class="text-xl font-extrabold">BandBoost AI</h1><p class="text-sm text-slate-500">IELTS Mastery Platform</p></div></div>
+      <div class="mb-5 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800"><button id="auth-tab-login" class="rounded-lg bg-white px-3 py-2 text-sm font-bold text-brand-600 shadow dark:bg-slate-700">Sign in</button><button id="auth-tab-register" class="rounded-lg px-3 py-2 text-sm font-bold text-slate-500">Create account</button></div>
+      <form id="auth-form" class="space-y-3">
+        <label id="auth-name-wrap" class="hidden text-sm font-semibold">Name<input id="auth-name" type="text" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-800" placeholder="Your name"></label>
+        <label class="block text-sm font-semibold">Email<input id="auth-email" type="email" required autocomplete="email" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-800" placeholder="you@example.com"></label>
+        <label class="block text-sm font-semibold">Password<input id="auth-password" type="password" required minlength="6" autocomplete="current-password" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-800" placeholder="At least 6 characters"></label>
+        <button id="auth-submit" class="w-full rounded-xl bg-brand-600 px-4 py-3 font-bold text-white hover:bg-brand-700">Sign in</button>
+      </form>
+      <p id="auth-message" class="mt-4 min-h-5 text-center text-xs text-slate-500">Sign in to access your IELTS workspace.</p>
+      <p class="mt-4 text-center text-[11px] text-slate-400">New accounts are always created with Student access.</p>
+    </div>
+  </section>
+
+  <!-- Account controls -->
+  <div id="account-controls" class="fixed bottom-4 left-4 z-40 hidden items-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900/95">
+    <span id="account-label" class="max-w-[150px] truncate px-2 text-xs font-semibold"></span>
+    <button id="admin-open" class="hidden rounded-xl bg-brand-600 px-3 py-2 text-xs font-bold text-white">Admin panel</button>
+    <button id="signout-btn" class="rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold dark:bg-slate-800">Sign out</button>
+  </div>
+
+  <!-- Admin panel -->
+  <section id="admin-panel" class="fixed inset-0 z-[90] hidden overflow-y-auto bg-slate-950/80 p-3 sm:p-8">
+    <div class="mx-auto max-w-5xl rounded-3xl bg-white p-5 shadow-2xl dark:bg-slate-900 sm:p-7">
+      <div class="mb-6 flex items-center justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-widest text-brand-600">Owner workspace</p><h2 class="text-2xl font-extrabold">Admin panel</h2><p class="text-sm text-slate-500">Students, study results and platform content</p></div><button id="admin-close" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-bold dark:bg-slate-800">Close ✕</button></div>
+      <div class="mb-6 grid gap-3 sm:grid-cols-3"><div class="rounded-2xl bg-brand-50 p-4 dark:bg-brand-900/30"><p class="text-xs text-slate-500">Students</p><p id="admin-student-count" class="text-3xl font-black">—</p></div><div class="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-900/20"><p class="text-xs text-slate-500">Study attempts</p><p id="admin-attempt-count" class="text-3xl font-black">—</p></div><div class="rounded-2xl bg-amber-50 p-4 dark:bg-amber-900/20"><p class="text-xs text-slate-500">Published content</p><p id="admin-content-count" class="text-3xl font-black">—</p></div></div>
+      <div class="grid gap-6 lg:grid-cols-2"><div><h3 class="mb-3 text-lg font-bold">Students</h3><div id="admin-students" class="max-h-80 space-y-2 overflow-auto rounded-2xl border border-slate-200 p-3 dark:border-slate-700"><p class="text-sm text-slate-500">Loading…</p></div><h3 class="mb-3 mt-6 text-lg font-bold">Recent activity</h3><div id="admin-history" class="max-h-80 space-y-2 overflow-auto rounded-2xl border border-slate-200 p-3 dark:border-slate-700"><p class="text-sm text-slate-500">Loading…</p></div></div>
+      <div><h3 class="mb-3 text-lg font-bold">Manage platform content</h3><form id="content-form" class="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-700"><select id="content-type" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-800"><option value="notice">Notice</option><option value="reading">Reading passage</option><option value="vocabulary">Vocabulary</option><option value="writing_prompt">Writing prompt</option><option value="speaking_topic">Speaking topic</option></select><input id="content-title" required class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-800" placeholder="Title"><textarea id="content-body" rows="4" class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-800" placeholder="Text or content"></textarea><label class="flex items-center gap-2 text-sm"><input id="content-published" type="checkbox" checked> Publish immediately</label><button class="w-full rounded-xl bg-brand-600 px-4 py-3 text-sm font-bold text-white">Add content</button></form><div id="admin-content-list" class="mt-4 max-h-80 space-y-2 overflow-auto"><p class="text-sm text-slate-500">Loading…</p></div></div></div>
+    </div>
+  </section>
+
+  <style>
+    body.auth-locked > header, body.auth-locked > main, body.auth-locked > footer { visibility: hidden; }
+    #auth-screen { color: #0f172a; }
+    .dark #auth-screen { color: #f8fafc; }
+  </style>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT LOGIC
+  ====================================================================== -->
+  <script>
+    // AI calls go through a Supabase Edge Function. The Gemini key stays on the server.
+    async function callGeminiWithRetry(payload, maxRetries = 2) {
+      if (!window.bbSupabase) throw new Error('Please sign in first.');
+      let delay = 900;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const { data, error } = await window.bbSupabase.functions.invoke('ai-evaluate', { body: payload });
+        if (!error) return data;
+        if (attempt === maxRetries) throw error;
+        await new Promise(resolve => setTimeout(resolve, delay));
+        delay *= 2;
+      }
+    }
+
+    // Toast Notification Helper
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'success'
+        ? 'bg-emerald-600 text-white'
+        : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${colors}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // =====================================================================
+    // BILINGUAL (EN / UZ) TRANSLATIONS & THEME
+    // =====================================================================
+    let currentLang = localStorage.getItem('bb_lang') || 'en';
+    const i18n = {
+      en: {
+        nav_writing: 'Writing Lab',
+        nav_reading: 'Smart Reading',
+        nav_speaking: 'Speaking Coach',
+        nav_vocab: 'Vocab & Cards',
+        nav_dashboard: 'Band Calc & Hub',
+        writing_title: 'AI Writing Lab & Examiner',
+        writing_sub: 'Official IELTS 4-criteria grading, inline corrections & Band 8.5+ model rewrites.',
+        btn_load_sample: 'Load Sample Essay',
+        your_response: 'Your Response',
+        ai_hint: 'Powered by Gemini AI • Detailed Band Score & Corrections',
+        btn_evaluate: 'Evaluate Essay',
+        reading_title: 'Smart Academic Reading',
+        reading_sub: 'Click ANY word in the passage for instant English/Uzbek definitions & Band 8 synonyms.',
+        speaking_title: 'AI Speaking Coach (Parts 1–3)',
+        speaking_sub: 'Practice with voice recognition or text, get Band 8.5 idiom upgrades & native audio playback.',
+        vocab_title: 'Band 7–9 Vocabulary & Flashcards',
+        vocab_sub: '3D interactive flashcards with Uzbek translations, audio pronunciation & quick quiz mode.',
+        dash_title: 'IELTS Band Calculator & Study Hub',
+        dash_sub: 'Calculate your exact overall IELTS score (.25 rounds up to .5, .75 rounds up to next whole band) and review your AI study history.'
+      },
+      uz: {
+        nav_writing: 'Writing Tahlil',
+        nav_reading: 'Smart Reading',
+        nav_speaking: 'Speaking Murabbiy',
+        nav_vocab: 'Lug‘at & Kartalar',
+        nav_dashboard: 'Band Kalkulyator',
+        writing_title: 'AI Writing Lab va Ekspert Baholash',
+        writing_sub: 'Rasmiy 4 ta IELTS mezoni asosida baholash, xatolar tahlili va Band 8.5+ namuna matn.',
+        btn_load_sample: 'Namuna Insho Yuklash',
+        your_response: 'Sizning Javobingiz',
+        ai_hint: 'Gemini AI • Aniq Band ball va grammatik tuzatishlar',
+        btn_evaluate: 'Inshoni Tekshirish',
+        reading_title: 'Akademik Smart Reading',
+        reading_sub: 'Matndagi ISTALGAN so‘z ustiga bosing — inglizcha ma’nosi, o‘zbekcha tarjimasi va Band 8 sinonimlari chiqadi.',
+        speaking_title: 'AI Speaking Murabbiy (Part 1–3)',
+        speaking_sub: 'Ovozli yoki matnli javob bering, Band 8.5 iboralar va talaffuz audiosini oling.',
+        vocab_title: 'Band 7–9 Akademik Lug‘at va Kartochkalar',
+        vocab_sub: 'O‘zbekcha tarjima, audio talaffuz va tezkor test rejimiga ega 3D kartochkalar.',
+        dash_title: 'Rasmiy IELTS Band Kalkulyatori',
+        dash_sub: 'Umumiy IELTS balingizni rasmiy yaxlitlash qoidalari asosida hisoblang va natijalar tarixini kuzating.'
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('bb_lang', lang);
+      document.getElementById('lang-en').className = lang === 'en'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-500 dark:text-slate-400';
+      document.getElementById('lang-uz').className = lang === 'uz'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-sm'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold transition-all text-slate-500 dark:text-slate-400';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang] && i18n[lang][key]) {
+          el.textContent = i18n[lang][key];
+        }
+      });
+    }
+
+    // Dark Mode Toggle
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    if (localStorage.getItem('bb_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('bb_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Mobile Menu Toggle
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    });
+
+    // Tab Navigation
+    function switchTab(tabId) {
+      document.querySelectorAll('.module-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabId;
+        btn.className = active
+          ? 'nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-300 shadow-xs'
+          : 'nav-btn px-3.5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabId;
+        btn.className = active
+          ? 'mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-300'
+          : 'mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2.5 text-slate-600 dark:text-slate-300';
+      });
+
+      document.getElementById('mobile-nav').classList.add('hidden');
+      if (tabId === 'dashboard') refreshDashboardStats();
+      if (tabId === 'vocab') renderVocabDecks();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+
+    // =====================================================================
+    // MODULE 1: AI WRITING LAB DATA & LOGIC
+    // =====================================================================
+    const writingPrompts = {
+      task1: [
+        {
+          id: 't1_energy',
+          label: 'Renewable Energy Share (2010–2025)',
+          prompt: 'The bar chart below illustrates the percentage of total electricity generated from renewable sources in four countries (Germany, Brazil, Japan, and Sweden) between 2010 and 2025. Summarize the information by selecting and reporting the main features, and make comparisons where relevant.',
+          chartTitle: 'Share of Electricity from Renewables (%) — 2010 vs 2025',
+          chartType: 'bar',
+          data: [
+            { label: 'Sweden', v2010: 55, v2025: 78 },
+            { label: 'Brazil', v2010: 48, v2025: 69 },
+            { label: 'Germany', v2010: 19, v2025: 54 },
+            { label: 'Japan', v2010: 11, v2025: 32 }
+          ],
+          sample: `The bar chart compares the proportion of electricity produced from renewable energy sources across Sweden, Brazil, Germany, and Japan in 2010 and 2025.\n\nOverall, all four nations experienced a substantial upward trajectory in green electricity generation over the 15-year period, with Sweden maintaining its position as the leading producer and Germany recording the most dramatic relative surge.\n\nIn 2010, Sweden and Brazil already relied heavily on renewables, generating 55% and 48% of their electricity from sustainable sources respectively. By 2025, both figures had climbed markedly, reaching 78% in Sweden and 69% in Brazil.\n\nConversely, Germany and Japan started from considerably lower baselines in 2010, at just 19% and 11%. However, Germany nearly tripled its renewable output to 54% by 2025, overtaking the halfway threshold. Similarly, Japan experienced almost a threefold increase, rising from 11% to 32%, though it remained the lowest among the four surveyed countries.`
+        },
+        {
+          id: 't1_transit',
+          label: 'Urban Commuter Modes (2005–2025)',
+          prompt: 'The line graph shows the percentage of daily commuters using three modes of transport (Private Car, Metro/Rail, and Cycling) in a major European city from 2005 to 2025. Summarize the information by selecting and reporting the main features, and make comparisons where relevant.',
+          chartTitle: 'Daily Commuter Transport Share (%) — 2005 to 2025',
+          chartType: 'line',
+          years: ['2005', '2010', '2015', '2020', '2025'],
+          series: [
+            { name: 'Private Car', color: '#f43f5e', values: [58, 52, 44, 35, 28] },
+            { name: 'Metro / Rail', color: '#4f46e5', values: [30, 34, 40, 46, 51] },
+            { name: 'Cycling', color: '#10b981', values: [12, 14, 16, 19, 21] }
+          ],
+          sample: `The line graph illustrates shifts in the proportion of daily commuters utilizing private cars, metro/rail systems, and bicycles in a major European city between 2005 and 2025.\n\nOverall, there was a pronounced transition away from private car usage toward public rail transit and cycling over the two decades. While cars dominated in 2005, metro and rail became the primary mode of commuting by 2020.\n\nIn 2005, private automobiles accounted for 58% of all daily journeys, nearly double the figure for metro and rail (30%), whereas cycling stood at a modest 12%. Over the subsequent twenty years, car dependency declined steadily, dropping to 44% in 2015 and reaching a low of 28% by 2025.\n\nIn contrast, rail ridership climbed consistently from 30% to 51% by the end of the period. Cycling also enjoyed uninterrupted growth, gradually increasing from 12% in 2005 to 21% in 2025.`
+        }
+      ],
+      task2: [
+        {
+          id: 't2_ai_work',
+          label: 'AI & Automation in Employment',
+          prompt: 'Some people believe that rapid advancements in artificial intelligence and automation will lead to widespread unemployment, while others argue that these technologies will create new opportunities and improve living standards. Discuss both views and give your own opinion.',
+          sample: `The accelerating integration of artificial intelligence and automation into modern industries has sparked intense debate regarding the future of human employment. While critics warn of severe job displacement, proponents contend that technological innovation ultimately generates superior economic opportunities. In my view, although short-term disruption is inevitable, AI will predominantly elevate living standards provided societies invest in workforce reskilling.\n\nOn the one hand, concerns about structural unemployment are well-founded. Automated algorithms and robotics are increasingly capable of executing routine cognitive and manual tasks with greater precision and lower cost than human workers. Sectors such as manufacturing, customer support, and basic data analysis are already witnessing workforce reductions, which could widen income inequality if displaced employees lack the credentials to transition into specialized roles.\n\nOn the other hand, historical precedent suggests that technological revolutions create more roles than they eliminate. Just as the advent of personal computing gave rise to software engineering and digital marketing, AI is spawning entirely new professions in data ethics, machine learning supervision, and personalized healthcare. Furthermore, automating repetitive labor liberates human workers to focus on creative, strategic, and interpersonal endeavors while boosting overall productivity.\n\nIn conclusion, while artificial intelligence poses undeniable transitional challenges for traditional occupations, its long-term potential to foster innovation and prosperity outweighs the risks. Governments and educational institutions must proactively reform training programs to equip citizens for an AI-augmented economy.`
+        },
+        {
+          id: 't2_remote',
+          label: 'Remote Work vs Office Culture',
+          prompt: 'Many companies now allow employees to work from home permanently. Do the advantages of remote work outweigh the disadvantages for both employees and employers?',
+          sample: `The widespread adoption of permanent remote work represents one of the most transformative shifts in contemporary corporate culture. Although working from home can occasionally hinder spontaneous collaboration, I firmly believe that its benefits—ranging from enhanced productivity to reduced overhead expenses—decisively outweigh its drawbacks.\n\nAdmittedly, a fully distributed workforce presents certain organizational challenges. Junior staff members, in particular, may miss out on informal mentorship and organic knowledge sharing that naturally occur in physical offices. Moreover, without clear boundaries between professional and domestic spaces, some remote employees risk experiencing burnout or social isolation over extended periods.\n\nNevertheless, the advantages for both parties are compelling. For employees, eliminating daily commutes saves substantial time and financial resources while promoting a healthier work-life balance. For employers, remote arrangements dramatically reduce commercial real estate and utility costs while enabling access to a global talent pool unconstrained by geographic boundaries. Empirical studies consistently demonstrate that autonomous workers exhibit higher job satisfaction and lower turnover rates.\n\nIn conclusion, despite minor limitations regarding in-person camaraderie, permanent remote work offers superior flexibility, economic efficiency, and employee well-being, making its advantages clearly outweigh the disadvantages.`
+        },
+        {
+          id: 'custom',
+          label: '✏️ Custom Prompt...',
+          prompt: ''
+        }
+      ]
+    };
+
+    let currentWritingTask = 'task1';
+    let writingTimerSeconds = 20 * 60;
+    let writingTimerInterval = null;
+
+    function selectWritingTask(task) {
+      currentWritingTask = task;
+      document.getElementById('btn-task1').className = task === 'task1'
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-sm'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-400';
+      document.getElementById('btn-task2').className = task === 'task2'
+        ? 'px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-sm'
+        : 'px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-400';
+
+      document.getElementById('writing-task-badge').textContent = task === 'task1'
+        ? 'Academic Task 1 • Min 150 Words'
+        : 'Academic Task 2 • Min 250 Words';
+
+      const select = document.getElementById('writing-prompt-select');
+      select.innerHTML = writingPrompts[task].map((p, idx) => `<option value="${idx}">${p.label}</option>`).join('');
+
+      resetWritingTimer();
+      changeWritingPrompt();
+      updateWordCount();
+    }
+
+    function changeWritingPrompt() {
+      const idx = parseInt(document.getElementById('writing-prompt-select').value, 10);
+      const item = writingPrompts[currentWritingTask][idx];
+      const customBox = document.getElementById('custom-prompt-box');
+      const promptTextEl = document.getElementById('writing-prompt-text');
+      const chartWrapper = document.getElementById('task1-chart-wrapper');
+
+      if (item.id === 'custom') {
+        customBox.classList.remove('hidden');
+        promptTextEl.classList.add('hidden');
+        chartWrapper.classList.add('hidden');
+      } else {
+        customBox.classList.add('hidden');
+        promptTextEl.classList.remove('hidden');
+        promptTextEl.textContent = item.prompt;
+
+        if (currentWritingTask === 'task1') {
+          chartWrapper.classList.remove('hidden');
+          document.getElementById('chart-title').textContent = item.chartTitle;
+          renderTask1SVGChart(item);
+        } else {
+          chartWrapper.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderTask1SVGChart(item) {
+      const container = document.getElementById('task1-svg-container');
+      if (item.chartType === 'bar') {
+        const barsHtml = item.data.map((d, i) => {
+          const xBase = 55 + i * 85;
+          const h1 = d.v2010 * 1.6;
+          const h2 = d.v2025 * 1.6;
+          return `
+            <g>
+              <rect x="${xBase}" y="${175 - h1}" width="24" height="${h1}" rx="4" fill="#818cf8" />
+              <text x="${xBase + 12}" y="${170 - h1}" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">${d.v2010}%</text>
+              <rect x="${xBase + 28}" y="${175 - h2}" width="24" height="${h2}" rx="4" fill="#4f46e5" />
+              <text x="${xBase + 40}" y="${170 - h2}" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">${d.v2025}%</text>
+              <text x="${xBase + 26}" y="193" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">${d.label}</text>
+            </g>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 410 220" class="w-full h-auto text-slate-700 dark:text-slate-200">
+            <line x1="40" y1="15" x2="40" y2="175" stroke="#94a3b8" stroke-width="1" />
+            <line x1="40" y1="175" x2="395" y2="175" stroke="#94a3b8" stroke-width="1" />
+            <text x="12" y="178" font-size="10" fill="#94a3b8">0%</text>
+            <text x="8" y="95" font-size="10" fill="#94a3b8">50%</text>
+            <text x="5" y="22" font-size="10" fill="#94a3b8">95%</text>
+            ${barsHtml}
+            <rect x="130" y="205" width="10" height="10" rx="2" fill="#818cf8" />
+            <text x="145" y="214" font-size="10" fill="currentColor">2010</text>
+            <rect x="200" y="205" width="10" height="10" rx="2" fill="#4f46e5" />
+            <text x="215" y="214" font-size="10" fill="currentColor">2025</text>
+          </svg>
+        `;
+      } else {
+        // Line Chart SVG
+        const xCoords = [55, 135, 215, 295, 375];
+        const linesHtml = item.series.map(s => {
+          const pts = s.values.map((v, idx) => `${xCoords[idx]},${175 - v * 2.2}`).join(' ');
+          const dots = s.values.map((v, idx) => `
+            <circle cx="${xCoords[idx]}" cy="${175 - v * 2.2}" r="4" fill="${s.color}" />
+            <text x="${xCoords[idx]}" y="${167 - v * 2.2}" text-anchor="middle" font-size="9" font-weight="bold" fill="currentColor">${v}%</text>
+          `).join('');
+          return `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" points="${pts}" />${dots}`;
+        }).join('');
+
+        const yearLabels = item.years.map((y, idx) => `<text x="${xCoords[idx]}" y="193" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor">${y}</text>`).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 410 222" class="w-full h-auto text-slate-700 dark:text-slate-200">
+            <line x1="38" y1="20" x2="38" y2="175" stroke="#94a3b8" stroke-width="1" />
+            <line x1="38" y1="175" x2="395" y2="175" stroke="#94a3b8" stroke-width="1" />
+            ${linesHtml}
+            ${yearLabels}
+            <circle cx="75" cy="211" r="4" fill="#f43f5e" /><text x="84" y="214" font-size="10" fill="currentColor">Private Car</text>
+            <circle cx="170" cy="211" r="4" fill="#4f46e5" /><text x="179" y="214" font-size="10" fill="currentColor">Metro/Rail</text>
+            <circle cx="265" cy="211" r="4" fill="#10b981" /><text x="274" y="214" font-size="10" fill="currentColor">Cycling</text>
+          </svg>
+        `;
+      }
+    }
+
+    function loadSampleEssay() {
+      const idx = parseInt(document.getElementById('writing-prompt-select').value, 10);
+      const item = writingPrompts[currentWritingTask][idx];
+      if (item.sample) {
+        document.getElementById('essay-input').value = item.sample;
+        updateWordCount();
+        showToast('Sample Band 8.5 essay loaded! Click "Evaluate Essay" to test AI grading.', 'success');
+      } else {
+        showToast('Write your custom prompt and essay first!', 'info');
+      }
+    }
+
+    function clearEssay() {
+      document.getElementById('essay-input').value = '';
+      document.getElementById('writing-result').classList.add('hidden');
+      updateWordCount();
+    }
+
+    function updateWordCount() {
+      const text = document.getElementById('essay-input').value.trim();
+      const words = text ? text.split(/\s+/).length : 0;
+      const target = currentWritingTask === 'task1' ? 150 : 250;
+      const pct = Math.min(100, Math.round((words / target) * 100));
+
+      const badge = document.getElementById('word-count-badge');
+      badge.textContent = `${words} / ${target} words`;
+      badge.className = words >= target
+        ? 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300'
+        : 'text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+
+      const bar = document.getElementById('word-progress-bar');
+      bar.style.width = `${pct}%`;
+      bar.className = words >= target ? 'h-full bg-emerald-500 transition-all duration-300' : 'h-full bg-brand-500 transition-all duration-300';
+    }
+
+    function toggleWritingTimer() {
+      const btn = document.getElementById('writing-timer-toggle');
+      if (writingTimerInterval) {
+        clearInterval(writingTimerInterval);
+        writingTimerInterval = null;
+        btn.textContent = 'Resume';
+      } else {
+        btn.textContent = 'Pause';
+        writingTimerInterval = setInterval(() => {
+          if (writingTimerSeconds > 0) {
+            writingTimerSeconds--;
+            renderWritingTimerDisplay();
+          } else {
+            clearInterval(writingTimerInterval);
+            writingTimerInterval = null;
+            showToast('Time is up! Submit your essay for AI grading.', 'info');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetWritingTimer() {
+      if (writingTimerInterval) {
+        clearInterval(writingTimerInterval);
+        writingTimerInterval = null;
+      }
+      writingTimerSeconds = currentWritingTask === 'task1' ? 20 * 60 : 40 * 60;
+      document.getElementById('writing-timer-toggle').textContent = 'Start';
+      renderWritingTimerDisplay();
+    }
+
+    function renderWritingTimerDisplay() {
+      const m = String(Math.floor(writingTimerSeconds / 60)).padStart(2, '0');
+      const s = String(writingTimerSeconds % 60).padStart(2, '0');
+      document.getElementById('writing-timer').textContent = `${m}:${s}`;
+    }
+
+    async function evaluateEssayWithAI() {
+      const essay = document.getElementById('essay-input').value.trim();
+      if (essay.split(/\s+/).length < 25) {
+        showToast('Please write at least 25 words (or click "Load Sample Essay") before evaluating.', 'error');
+        return;
+      }
+
+      const idx = parseInt(document.getElementById('writing-prompt-select').value, 10);
+      const item = writingPrompts[currentWritingTask][idx];
+      const promptQuestion = item.id === 'custom'
+        ? (document.getElementById('custom-prompt-input').value.trim() || 'General IELTS Essay')
+        : item.prompt;
+
+      const loadingEl = document.getElementById('writing-loading');
+      const resultEl = document.getElementById('writing-result');
+      const evalBtn = document.getElementById('evaluate-btn');
+
+      loadingEl.classList.remove('hidden');
+      resultEl.classList.add('hidden');
+      evalBtn.disabled = true;
+
+      const systemPrompt = `You are a certified senior IELTS Writing Examiner. Grade the candidate's ${currentWritingTask.toUpperCase()} response strictly according to official IELTS band descriptors. Return accurate JSON with scores in 0.5 increments (0.0 to 9.0), constructive inline corrections, Band 8.5+ lexical upgrades, and a full Band 8.5+ model rewrite.`;
+
+      const userQuery = `Prompt: "${promptQuestion}"\n\nCandidate Essay:\n"${essay}"`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              overallBand: { type: 'NUMBER' },
+              taskResponse: { type: 'NUMBER' },
+              coherenceCohesion: { type: 'NUMBER' },
+              lexicalResource: { type: 'NUMBER' },
+              grammaticalRange: { type: 'NUMBER' },
+              examinerSummary: { type: 'STRING' },
+              corrections: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    original: { type: 'STRING' },
+                    improved: { type: 'STRING' },
+                    explanation: { type: 'STRING' }
+                  }
+                }
+              },
+              vocabularyUpgrades: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    basic: { type: 'STRING' },
+                    advanced: { type: 'STRING' },
+                    uzbekMeaning: { type: 'STRING' }
+                  }
+                }
+              },
+              modelAnswer: { type: 'STRING' }
+            },
+            required: ['overallBand', 'taskResponse', 'coherenceCohesion', 'lexicalResource', 'grammaticalRange', 'examinerSummary', 'corrections', 'vocabularyUpgrades', 'modelAnswer']
+          }
+        }
+      };
+
+      try {
+        const data = await callGeminiWithRetry(payload);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(rawText);
+
+        document.getElementById('res-overall-band').textContent = parsed.overallBand.toFixed(1);
+        document.getElementById('res-tr').textContent = parsed.taskResponse.toFixed(1);
+        document.getElementById('res-cc').textContent = parsed.coherenceCohesion.toFixed(1);
+        document.getElementById('res-lr').textContent = parsed.lexicalResource.toFixed(1);
+        document.getElementById('res-gra').textContent = parsed.grammaticalRange.toFixed(1);
+        document.getElementById('res-summary').textContent = parsed.examinerSummary;
+
+        const corrHtml = (parsed.corrections || []).map(c => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 text-xs space-y-1">
+            <div class="text-rose-600 dark:text-rose-400 line-through">${escapeHtml(c.original)}</div>
+            <div class="text-emerald-600 dark:text-emerald-400 font-semibold">→ ${escapeHtml(c.improved)}</div>
+            <div class="text-slate-500 dark:text-slate-400">${escapeHtml(c.explanation)}</div>
+          </div>
+        `).join('');
+        document.getElementById('res-corrections').innerHTML = corrHtml || '<p class="text-xs text-slate-400">No major grammatical errors detected!</p>';
+
+        const vocabHtml = (parsed.vocabularyUpgrades || []).map(v => `
+          <div class="p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50 text-xs">
+            <span class="text-slate-400">${escapeHtml(v.basic)}</span> → <span class="font-bold text-brand-600 dark:text-brand-300">${escapeHtml(v.advanced)}</span>
+            <div class="text-[11px] text-slate-500 mt-0.5">UZ: ${escapeHtml(v.uzbekMeaning || '')}</div>
+          </div>
+        `).join('');
+        document.getElementById('res-vocab-upgrades').innerHTML = vocabHtml;
+        document.getElementById('res-model-essay').textContent = parsed.modelAnswer;
+
+        // Save attempt to history
+        saveHistoryItem({
+          type: `Writing ${currentWritingTask.toUpperCase()}`,
+          title: item.label,
+          score: `Band ${parsed.overallBand.toFixed(1)}`,
+          date: new Date().toLocaleDateString()
+        });
+
+        resultEl.classList.remove('hidden');
+        showToast(`Evaluation complete! Estimated Band: ${parsed.overallBand.toFixed(1)}`, 'success');
+      } catch (err) {
+        showToast('AI service temporarily busy. Please try again in a moment.', 'error');
+      } finally {
+        loadingEl.classList.add('hidden');
+        evalBtn.disabled = false;
+      }
+    }
+
+    function copyModelEssay() {
+      const text = document.getElementById('res-model-essay').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Model answer copied to clipboard!', 'success');
+    }
+
+    // =====================================================================
+    // MODULE 2: SMART READING & CLICK-TO-DEFINE
+    // =====================================================================
+    const readingPassages = [
+      {
+        id: 'vertical_farming',
+        tabLabel: 'Passage 1: Vertical Farming',
+        title: 'The Rise of Urban Vertical Farming',
+        paragraphs: [
+          'As global urban populations expand at an unprecedented pace, traditional agriculture faces mounting pressure from arable land depletion, freshwater scarcity, and unpredictable climate patterns. In response, agronomists and urban planners have increasingly turned toward vertical farming—a method of cultivating crops in vertically stacked layers within controlled indoor environments.',
+          'Unlike conventional outdoor farms that rely on seasonal weather and expansive acreage, vertical facilities utilize hydroponic and aeroponic systems. These soil-free techniques deliver nutrient-enriched mist directly to plant roots, reducing water consumption by up to ninety-five percent while eliminating the need for synthetic pesticides.',
+          'Nevertheless, skeptics point out that high initial capital expenditure and substantial electricity demands for artificial LED lighting remain significant obstacles. Until renewable microgrids become ubiquitous, vertical agriculture is likely to supplement rather than wholly replace conventional rural farming.'
+        ],
+        questions: [
+          {
+            type: 'tfng',
+            q: '1. Vertical farming requires more freshwater than traditional outdoor agriculture.',
+            options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+            answer: 'FALSE',
+            explanation: 'Paragraph 2 states that vertical farming reduces water consumption by up to 95%.'
+          },
+          {
+            type: 'tfng',
+            q: '2. All vertical farms currently generate their own solar electricity on-site.',
+            options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+            answer: 'NOT GIVEN',
+            explanation: 'The text mentions high electricity demands and future renewable microgrids, without stating all farms generate solar power on-site.'
+          },
+          {
+            type: 'mcq',
+            q: '3. According to the passage, what is a major barrier to widespread vertical farming?',
+            options: [
+              'A shortage of urban consumers',
+              'High upfront costs and LED electricity usage',
+              'Excessive reliance on chemical pesticides'
+            ],
+            answer: 'High upfront costs and LED electricity usage',
+            explanation: 'Paragraph 3 highlights high initial capital expenditure and substantial electricity demands for LED lighting.'
+          }
+        ]
+      },
+      {
+        id: 'time_perception',
+        tabLabel: 'Passage 2: Psychology of Time',
+        title: 'The Neuroscience of Subjective Time Perception',
+        paragraphs: [
+          'Although mechanical clocks measure time in uniform, objective intervals, human perception of duration is remarkably elastic. Neuroscientists have discovered that our internal sense of time is governed not by a single anatomical clock, but by distributed neural networks that respond to attention, emotion, and novelty.',
+          'When individuals encounter novel or emotionally charged experiences, the brain encodes a denser stream of episodic memories. Retrospectively, this rich cognitive record creates the illusion that time expanded—a phenomenon explaining why childhood summers seem endless compared to routine adult years.',
+          'Conversely, during states of deep cognitive immersion, often termed "flow," prefrontal monitoring diminishes and hours can appear to vanish within minutes. Understanding these mechanisms has profound implications for treating neurological conditions and designing healthier digital environments.'
+        ],
+        questions: [
+          {
+            type: 'tfng',
+            q: '1. The human brain relies on one single organ to track the passage of time.',
+            options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+            answer: 'FALSE',
+            explanation: 'Paragraph 1 explicitly states time perception is governed "not by a single anatomical clock, but by distributed neural networks".'
+          },
+          {
+            type: 'mcq',
+            q: '2. Why do childhood summers often feel longer in retrospect?',
+            options: [
+              'Children sleep fewer hours than adults',
+              'Novel experiences produce denser memory encoding',
+              'Body temperature fluctuates more rapidly in youth'
+            ],
+            answer: 'Novel experiences produce denser memory encoding',
+            explanation: 'Paragraph 2 explains that novel experiences cause the brain to encode a denser stream of memories.'
+          },
+          {
+            type: 'tfng',
+            q: '3. During a psychological "flow" state, people feel as though time passes very quickly.',
+            options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+            answer: 'TRUE',
+            explanation: 'Paragraph 3 states that during flow, "hours can appear to vanish within minutes".'
+          }
+        ]
+      },
+      {
+        id: 'microgrids',
+        tabLabel: 'Passage 3: Renewable Microgrids',
+        title: 'Decentralized Microgrids and Energy Resilience',
+        paragraphs: [
+          'Centralized power grids, engineered over a century ago around fossil-fuel generators, are increasingly vulnerable to extreme weather events and cascading blackouts. To bolster energy resilience, municipalities are deploying decentralized microgrids—localized energy networks capable of operating autonomously when the main grid falters.',
+          'By integrating rooftop solar arrays, battery storage systems, and smart load-balancing algorithms, microgrids dynamically match local electricity supply with real-time demand. Excess energy generated during peak sunlight hours is stored chemically and discharged seamlessly after dusk.',
+          'Beyond preventing costly power outages for hospitals and data centers, decentralized grids empower residential communities to trade surplus electricity peer-to-peer, transforming passive consumers into active energy prosumers.'
+        ],
+        questions: [
+          {
+            type: 'tfng',
+            q: '1. Microgrids can continue supplying electricity even if the central power grid fails.',
+            options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+            answer: 'TRUE',
+            explanation: 'Paragraph 1 notes microgrids are "capable of operating autonomously when the main grid falters".'
+          },
+          {
+            type: 'mcq',
+            q: '2. What does the term "prosumers" refer to in the final paragraph?',
+            options: [
+              'Utility regulators who inspect power plants',
+              'Consumers who both produce and trade surplus energy',
+              'Engineers who manufacture lithium batteries'
+            ],
+            answer: 'Consumers who both produce and trade surplus energy',
+            explanation: 'Paragraph 3 describes residential communities trading surplus electricity, becoming active "prosumers".'
+          },
+          {
+            type: 'tfng',
+            q: '3. Microgrids are currently cheaper to install than coal-fired generators in every country.',
+            options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+            answer: 'NOT GIVEN',
+            explanation: 'Comparative installation costs across all countries are not mentioned in the passage.'
+          }
+        ]
+      }
+    ];
+
+    // Built-in instant dictionary cache + Gemini AI fallback for ANY word clicked
+    const localDictionaryCache = {
+      unprecedented: { pos: 'adjective', en: 'Never done or known before; without previous example.', uz: 'Misli ko‘rilmagan, ilgari kuzatilmagan', synonyms: ['unparalleled', 'extraordinary', 'unmatched'] },
+      depletion: { pos: 'noun', en: 'Reduction in the number or quantity of something.', uz: 'Kamayib ketish, tugash, holdan toyish', synonyms: ['exhaustion', 'erosion', 'diminution'] },
+      arable: { pos: 'adjective', en: 'Land used or suitable for growing crops.', uz: 'Haydaladigan, ekin ekishga yaroqli (yer)', synonyms: ['cultivable', 'fertile', 'farmable'] },
+      ubiquitous: { pos: 'adjective', en: 'Present, appearing, or found everywhere.', uz: 'Hamma joyda mavjud, keng tarqalgan', synonyms: ['omnipresent', 'pervasive', 'universal'] },
+      expenditure: { pos: 'noun', en: 'The action of spending funds; total money spent.', uz: 'Xarajat, sarf-xarajat', synonyms: ['outlay', 'spending', 'investment'] },
+      elastic: { pos: 'adjective', en: 'Able to encompass much variety and change; flexible.', uz: 'O‘zgaruvchan, moslashuvchan, cho‘ziluvchan', synonyms: ['flexible', 'malleable', 'adaptable'] },
+      retrospectively: { pos: 'adverb', en: 'With consideration of past events or situations.', uz: 'O‘tmishga nazar tashlab, ortga qarab', synonyms: ['in hindsight', 'looking back'] },
+      immersion: { pos: 'noun', en: 'Deep mental involvement in something.', uz: 'Chuqur sho‘ng‘ish, butunlay berilish', synonyms: ['absorption', 'engrossment', 'concentration'] },
+      bolster: { pos: 'verb', en: 'Support or strengthen; prop up.', uz: 'Mustahkamlamoq, qo‘llab-quvvatlamoq', synonyms: ['reinforce', 'fortify', 'strengthen'] },
+      autonomously: { pos: 'adverb', en: 'With the freedom to act independently.', uz: 'Mustaqil ravishda, avtonom tarzda', synonyms: ['independently', 'self-sufficiently'] }
+    };
+
+    let currentReadingIdx = 0;
+    let activeModalWordData = null;
+
+    function initReadingModule() {
+      const tabsEl = document.getElementById('reading-passage-tabs');
+      tabsEl.innerHTML = readingPassages.map((p, idx) => `
+        <button onclick="selectReadingPassage(${idx})" class="rd-tab px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${idx === 0 ? 'bg-brand-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${p.tabLabel}</button>
+      `).join('');
+      selectReadingPassage(0);
+    }
+
+    function selectReadingPassage(idx) {
+      currentReadingIdx = idx;
+      document.querySelectorAll('.rd-tab').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'rd-tab px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-brand-600 text-white shadow-xs'
+          : 'rd-tab px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      });
+
+      const passage = readingPassages[idx];
+      document.getElementById('reading-title-heading').textContent = passage.title;
+      document.getElementById('reading-score-badge').classList.add('hidden');
+
+      // Wrap every word into a clickable span
+      const bodyHtml = passage.paragraphs.map(para => {
+        const tokenized = para.split(/(\s+)/).map(token => {
+          const clean = token.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '');
+          if (clean.length >= 2) {
+            return `<span class="word-token" onclick="inspectClickedWord('${clean}')">${escapeHtml(token)}</span>`;
+          }
+          return escapeHtml(token);
+        }).join('');
+        return `<p>${tokenized}</p>`;
+      }).join('');
+      document.getElementById('reading-passage-body').innerHTML = bodyHtml;
+
+      // Render questions
+      const qHtml = passage.questions.map((item, qIdx) => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-2.5">
+          <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.q)}</p>
+          <div class="space-y-1.5">
+            ${item.options.map(opt => `
+              <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-white dark:hover:bg-slate-800 cursor-pointer text-xs sm:text-sm">
+                <input type="radio" name="rq_${qIdx}" value="${escapeHtml(opt)}" class="accent-brand-600" />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `).join('')}
+          </div>
+          <div id="rq_feedback_${qIdx}" class="hidden text-xs p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+      document.getElementById('reading-questions-list').innerHTML = qHtml;
+    }
+
+    function gradeReadingQuiz() {
+      const passage = readingPassages[currentReadingIdx];
+      let score = 0;
+      passage.questions.forEach((item, qIdx) => {
+        const selected = document.querySelector(`input[name="rq_${qIdx}"]:checked`);
+        const fbEl = document.getElementById(`rq_feedback_${qIdx}`);
+        fbEl.classList.remove('hidden');
+        if (selected && selected.value === item.answer) {
+          score++;
+          fbEl.className = 'text-xs p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+          fbEl.innerHTML = `✅ <strong>Correct!</strong> ${escapeHtml(item.explanation)}`;
+        } else {
+          fbEl.className = 'text-xs p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800';
+          fbEl.innerHTML = `❌ <strong>Answer: ${escapeHtml(item.answer)}.</strong> ${escapeHtml(item.explanation)}`;
+        }
+      });
+
+      const badge = document.getElementById('reading-score-badge');
+      badge.textContent = `Score: ${score} / ${passage.questions.length}`;
+      badge.classList.remove('hidden');
+
+      saveHistoryItem({
+        type: 'Academic Reading',
+        title: passage.title,
+        score: `${score}/${passage.questions.length} Correct`,
+        date: new Date().toLocaleDateString()
+      });
+      showToast(`Reading graded: ${score}/${passage.questions.length} correct!`, 'success');
+    }
+
+    function resetReadingQuiz() {
+      selectReadingPassage(currentReadingIdx);
+    }
+
+    async function inspectClickedWord(word) {
+      const lower = word.toLowerCase();
+      const modal = document.getElementById('word-Inspector-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('modal-word').textContent = word;
+      document.getElementById('modal-pos').textContent = '';
+      document.getElementById('modal-word-loading').classList.remove('hidden');
+      document.getElementById('modal-word-content').classList.add('hidden');
+
+      if (localDictionaryCache[lower]) {
+        populateWordModal(word, localDictionaryCache[lower]);
+        return;
+      }
+
+      // Fetch live definition + Uzbek translation via Gemini API
+      try {
+        const payload = {
+          contents: [{ parts: [{ text: `Define the English word "${word}" for an IELTS student. Provide part of speech, concise English definition, accurate Uzbek translation, and 3 Band 8.0+ synonyms.` }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                pos: { type: 'STRING' },
+                en: { type: 'STRING' },
+                uz: { type: 'STRING' },
+                synonyms: { type: 'ARRAY', items: { type: 'STRING' } }
+              },
+              required: ['pos', 'en', 'uz', 'synonyms']
+            }
+          }
+        };
+        const res = await callGeminiWithRetry(payload);
+        const parsed = JSON.parse(res.candidates[0].content.parts[0].text);
+        localDictionaryCache[lower] = parsed;
+        populateWordModal(word, parsed);
+      } catch (e) {
+        populateWordModal(word, {
+          pos: 'academic term',
+          en: `Contextual vocabulary word "${word}" used in Academic IELTS reading.`,
+          uz: `${word} (akademik atama)`,
+          synonyms: ['significant', 'notable', 'key']
+        });
+      }
+    }
+
+    function populateWordModal(word, info) {
+      activeModalWordData = {
+        word: word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+        pos: info.pos,
+        def: info.en,
+        uz: info.uz,
+        example: `Academic context: "${word}" is frequently used in Band 8+ essays.`,
+        category: 'My Saved Words'
+      };
+      document.getElementById('modal-pos').textContent = info.pos;
+      document.getElementById('modal-def-en').textContent = info.en;
+      document.getElementById('modal-def-uz').textContent = info.uz;
+      document.getElementById('modal-synonyms').innerHTML = (info.synonyms || []).map(s =>
+        `<span class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-semibold">${escapeHtml(s)}</span>`
+      ).join('');
+
+      document.getElementById('modal-word-loading').classList.add('hidden');
+      document.getElementById('modal-word-content').classList.remove('hidden');
+    }
+
+    function closeWordModal() {
+      const modal = document.getElementById('word-Inspector-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function speakCurrentModalWord() {
+      const w = document.getElementById('modal-word').textContent;
+      speakText(w);
+    }
+
+    function saveModalWordToFlashcards() {
+      if (!activeModalWordData) return;
+      const saved = JSON.parse(localStorage.getItem('bb_saved_words') || '[]');
+      if (!saved.some(item => item.word.toLowerCase() === activeModalWordData.word.toLowerCase())) {
+        saved.unshift(activeModalWordData);
+        localStorage.setItem('bb_saved_words', JSON.stringify(saved));
+        showToast(`"${activeModalWordData.word}" saved to My Flashcards!`, 'success');
+      } else {
+        showToast(`"${activeModalWordData.word}" is already in your flashcards.`, 'info');
+      }
+      closeWordModal();
+    }
+
+    // =====================================================================
+    // MODULE 3: AI SPEAKING COACH (PARTS 1, 2 & 3)
+    // =====================================================================
+    const speakingTopics = [
+      {
+        id: 'tech',
+        name: 'Technology & AI',
+        part1: 'How has technology changed the way you study or work in recent years?',
+        part2: {
+          title: 'Describe a piece of technology or app that you find extremely useful.',
+          bullets: [
+            'What the technology or app is',
+            'When and how you started using it',
+            'What features make it stand out',
+            'And explain why it is indispensable in your daily routine'
+          ]
+        },
+        part3: 'Do you think society is becoming overly dependent on artificial intelligence for decision-making?'
+      },
+      {
+        id: 'env',
+        name: 'Environment & Sustainability',
+        part1: 'What environmental issues are most noticeable in your hometown or country?',
+        part2: {
+          title: 'Describe an eco-friendly habit or initiative you admire.',
+          bullets: [
+            'What the habit or initiative involves',
+            'Who participates in it',
+            'How it benefits the local environment',
+            'And explain why more people should adopt it'
+          ]
+        },
+        part3: 'Should governments impose stricter taxes on polluting industries even if it slows economic growth?'
+      },
+      {
+        id: 'work',
+        name: 'Work & Education',
+        part1: 'Do you prefer studying or working independently, or as part of a team?',
+        part2: {
+          title: 'Describe a skill you learned that significantly improved your career or studies.',
+          bullets: [
+            'What the skill is',
+            'How long it took you to master it',
+            'What challenges you faced while learning',
+            'And explain how it has benefited you'
+          ]
+        },
+        part3: 'How will university education need to evolve to prepare students for future careers?'
+      },
+      {
+        id: 'travel',
+        name: 'Travel & Culture',
+        part1: 'What kind of places do you enjoy visiting when you have free time?',
+        part2: {
+          title: 'Describe a memorable trip or city you visited that left a lasting impression.',
+          bullets: [
+            'Where you went and who you traveled with',
+            'What cultural landmarks or traditions you experienced',
+            'How it differed from your hometown',
+            'And explain why this trip remains unforgettable'
+          ]
+        },
+        part3: 'Does international mass tourism help preserve local heritage, or does it threaten cultural authenticity?'
+      }
+    ];
+
+    let currentSpeakingPart = 1;
+    let speakingCountdownInterval = null;
+    let recognition = null;
+    let isRecording = false;
+
+    function initSpeakingModule() {
+      const sel = document.getElementById('speaking-topic-select');
+      sel.innerHTML = speakingTopics.map((t, i) => `<option value="${i}">${t.name}</option>`).join('');
+      renderSpeakingTopic();
+    }
+
+    function setSpeakingPart(part) {
+      currentSpeakingPart = part;
+      document.querySelectorAll('.sp-part-btn').forEach((btn, idx) => {
+        btn.className = (idx + 1) === part
+          ? 'sp-part-btn py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-xs'
+          : 'sp-part-btn py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400';
+      });
+      renderSpeakingTopic();
+    }
+
+    function renderSpeakingTopic() {
+      const idx = parseInt(document.getElementById('speaking-topic-select').value, 10) || 0;
+      const topic = speakingTopics[idx];
+      const card = document.getElementById('speaking-prompt-card');
+      const p2Timers = document.getElementById('part2-timers');
+
+      if (currentSpeakingPart === 1) {
+        p2Timers.classList.add('hidden');
+        card.innerHTML = `
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-300">Part 1 • Interview Question</span>
+          <p class="text-base font-bold text-slate-800 dark:text-white leading-relaxed">"${escapeHtml(topic.part1)}"</p>
+          <p class="text-xs text-slate-500">Tip: Aim for 3–4 natural sentences with specific examples.</p>
+        `;
+      } else if (currentSpeakingPart === 2) {
+        p2Timers.classList.remove('hidden');
+        card.innerHTML = `
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-300">Part 2 • Individual Long Turn (Cue Card)</span>
+          <p class="text-base font-bold text-slate-800 dark:text-white">${escapeHtml(topic.part2.title)}</p>
+          <ul class="list-disc list-inside text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1">
+            ${topic.part2.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}
+          </ul>
+        `;
+      } else {
+        p2Timers.classList.add('hidden');
+        card.innerHTML = `
+          <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-300">Part 3 • Abstract Two-Way Discussion</span>
+          <p class="text-base font-bold text-slate-800 dark:text-white leading-relaxed">"${escapeHtml(topic.part3)}"</p>
+          <p class="text-xs text-slate-500">Tip: Discuss broader societal impacts, contrast perspectives, and use Band 8 connectors.</p>
+        `;
+      }
+    }
+
+    function startSpeakingCountdown(type, totalSec) {
+      if (speakingCountdownInterval) clearInterval(speakingCountdownInterval);
+      let rem = totalSec;
+      const el = document.getElementById(type === 'prep' ? 'prep-timer-display' : 'talk-timer-display');
+      speakingCountdownInterval = setInterval(() => {
+        rem--;
+        const m = String(Math.floor(rem / 60)).padStart(2, '0');
+        const s = String(rem % 60).padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+        if (rem <= 0) {
+          clearInterval(speakingCountdownInterval);
+          showToast(type === 'prep' ? '1-minute preparation finished! Start speaking now.' : '2-minute talk complete!', 'info');
+        }
+      }, 1000);
+    }
+
+    function toggleSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Voice recognition is not supported in this browser. You can type your response directly!', 'info');
+        return;
+      }
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      const inputEl = document.getElementById('speaking-answer-input');
+      const baseText = inputEl.value ? inputEl.value + ' ' : '';
+
+      recognition.onstart = () => {
+        isRecording = true;
+        document.getElementById('mic-label').textContent = '⏹️ Stop Recording';
+        document.getElementById('mic-dot').classList.add('animate-ping');
+        showToast('Listening... Speak clearly in English.', 'info');
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        inputEl.value = baseText + transcript;
+      };
+
+      recognition.onerror = () => {
+        isRecording = false;
+        document.getElementById('mic-label').textContent = '🎙️ Start Voice Input';
+        document.getElementById('mic-dot').classList.remove('animate-ping');
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        document.getElementById('mic-label').textContent = '🎙️ Start Voice Input';
+        document.getElementById('mic-dot').classList.remove('animate-ping');
+      };
+
+      recognition.start();
+    }
+
+    async function evaluateSpeakingWithAI() {
+      const answer = document.getElementById('speaking-answer-input').value.trim();
+      if (answer.length < 15) {
+        showToast('Please speak or type at least a couple of sentences first.', 'error');
+        return;
+      }
+
+      const idx = parseInt(document.getElementById('speaking-topic-select').value, 10) || 0;
+      const topic = speakingTopics[idx];
+      const question = currentSpeakingPart === 1 ? topic.part1 : currentSpeakingPart === 2 ? topic.part2.title : topic.part3;
+
+      document.getElementById('speaking-loading').classList.remove('hidden');
+      document.getElementById('speaking-result').classList.add('hidden');
+
+      const payload = {
+        contents: [{ parts: [{ text: `IELTS Speaking Part ${currentSpeakingPart}\nQuestion: "${question}"\nCandidate Answer: "${answer}"` }] }],
+        systemInstruction: {
+          parts: [{ text: 'You are an expert IELTS Speaking Examiner. Evaluate the candidate response, estimate a realistic Speaking Band score (0-9 in 0.5 steps), provide 2-3 natural Band 8+ idiom/collocation upgrades, and write a natural, native-sounding Band 8.5 sample answer.' }]
+        },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              estimatedBand: { type: 'NUMBER' },
+              feedback: { type: 'STRING' },
+              idiomUpgrades: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    originalPhrase: { type: 'STRING' },
+                    nativeUpgrade: { type: 'STRING' }
+                  }
+                }
+              },
+              sampleAnswer: { type: 'STRING' }
+            },
+            required: ['estimatedBand', 'feedback', 'idiomUpgrades', 'sampleAnswer']
+          }
+        }
+      };
+
+      try {
+        const res = await callGeminiWithRetry(payload);
+        const parsed = JSON.parse(res.candidates[0].content.parts[0].text);
+
+        document.getElementById('sp-res-band').textContent = parsed.estimatedBand.toFixed(1);
+        document.getElementById('sp-res-feedback').textContent = parsed.feedback;
+        document.getElementById('sp-res-upgrades').innerHTML = (parsed.idiomUpgrades || []).map(u => `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs flex flex-wrap items-center gap-2">
+            <span class="text-slate-400">"${escapeHtml(u.originalPhrase)}"</span>
+            <span>→</span>
+            <span class="font-bold text-brand-600 dark:text-brand-300">"${escapeHtml(u.nativeUpgrade)}"</span>
+          </div>
+        `).join('');
+        document.getElementById('sp-res-sample').textContent = parsed.sampleAnswer;
+
+        document.getElementById('speaking-result').classList.remove('hidden');
+        saveHistoryItem({
+          type: `Speaking Part ${currentSpeakingPart}`,
+          title: topic.name,
+          score: `Band ${parsed.estimatedBand.toFixed(1)}`,
+          date: new Date().toLocaleDateString()
+        });
+      } catch (e) {
+        showToast('Could not reach Speaking AI right now. Please try again.', 'error');
+      } finally {
+        document.getElementById('speaking-loading').classList.add('hidden');
+      }
+    }
+
+    function playSampleSpeakingAudio() {
+      const text = document.getElementById('sp-res-sample').textContent;
+      speakText(text);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Text-to-Speech is not supported in this browser.', 'error');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // =====================================================================
+    // MODULE 4: BAND 7-9 VOCABULARY & FLASHCARDS
+    // =====================================================================
+    const builtInDecks = {
+      Environment: [
+        { word: 'Mitigate', pos: 'verb • Band 8.0', def: 'Make less severe, serious, or painful.', uz: 'Yumshatmoq, kamaytirmoq, oldini olmoq', example: 'Reforestation programs help mitigate the adverse effects of carbon emissions.' },
+        { word: 'Depletion', pos: 'noun • Band 8.0', def: 'Reduction in the number or quantity of a resource.', uz: 'Kamayish, tugab borish', example: 'Overfishing has led to the rapid depletion of marine biodiversity.' },
+        { word: 'Biodiversity', pos: 'noun • Band 7.5', def: 'The variety of plant and animal life in a habitat.', uz: 'Biologik xilma-xillik', example: 'Preserving tropical rainforests is vital for global biodiversity.' },
+        { word: 'Sustainable', pos: 'adjective • Band 7.5', def: 'Able to be maintained at a certain rate without depleting resources.', uz: 'Barqaror, ekologik jihatdan uzoq muddatli', example: 'Cities must transition toward sustainable public transportation.' },
+        { word: 'Exacerbate', pos: 'verb • Band 8.5', def: 'Make a problem, bad situation, or negative feeling worse.', uz: 'Yanada og‘irlashtirmoq, kuchaytirmoq', example: 'Unregulated industrial waste will exacerbate urban water shortages.' }
+      ],
+      Technology: [
+        { word: 'Ubiquitous', pos: 'adjective • Band 8.5', def: 'Present, appearing, or found everywhere.', uz: 'Hamma joyda uchraydigan, keng tarqalgan', example: 'Smartphones have become ubiquitous in modern communication.' },
+        { word: 'Automation', pos: 'noun • Band 7.5', def: 'The use of largely automatic equipment in a system of operation.', uz: 'Avtomatlashtirish', example: 'Industrial automation has dramatically boosted manufacturing efficiency.' },
+        { word: 'Obsolescence', pos: 'noun • Band 8.5', def: 'The process of becoming obsolete or outdated.', uz: 'Eskirish, urfdan qolish', example: 'Rapid innovation accelerates the obsolescence of older hardware.' },
+        { word: 'Augment', pos: 'verb • Band 8.0', def: 'Make something greater by adding to it; increase.', uz: 'Kuchaytirmoq, boyitmoq, oshirmoq', example: 'Artificial intelligence can augment human diagnostic accuracy in hospitals.' },
+        { word: 'Disruptive', pos: 'adjective • Band 8.0', def: 'Causing radical change in an existing industry or market.', uz: 'Tubdan o‘zgartiruvchi, yangilik kirituvchi', example: 'Cloud computing proved to be a disruptive innovation for enterprise IT.' }
+      ],
+      Education: [
+        { word: 'Curriculum', pos: 'noun • Band 7.5', def: 'The subjects comprising a course of study in a school or college.', uz: 'O‘quv dasturi', example: 'Coding and critical thinking should be integrated into the secondary curriculum.' },
+        { word: 'Pedagogy', pos: 'noun • Band 8.5', def: 'The method and practice of teaching.', uz: 'Pedagogika, o‘qitish uslubiyoti', example: 'Interactive pedagogy encourages deeper student engagement than passive lectures.' },
+        { word: 'Cognitive', pos: 'adjective • Band 8.0', def: 'Relating to mental processes of perception, memory, and reasoning.', uz: 'Aqliy, bilishga oid (kognitiv)', example: 'Bilingualism enhances cognitive flexibility across the lifespan.' },
+        { word: 'Proficiency', pos: 'noun • Band 8.0', def: 'A high degree of competence or skill; expertise.', uz: 'Mahorat, yuqori darajada egallash', example: 'Achieving academic proficiency in English requires consistent practice.' },
+        { word: 'Foster', pos: 'verb • Band 8.0', def: 'Encourage or promote the development of something.', uz: 'Rivojlantirmoq, rag‘batlantirmoq', example: 'Group projects foster teamwork and problem-solving abilities.' }
+      ],
+      Economy: [
+        { word: 'Inflation', pos: 'noun • Band 7.5', def: 'A general increase in prices and fall in the purchasing value of money.', uz: 'Inflyatsiya, narxlarning oshishi', example: 'Central banks adjust interest rates to keep inflation under control.' },
+        { word: 'Lucrative', pos: 'adjective • Band 8.0', def: 'Producing a great deal of profit.', uz: 'Serdaromad, foydali', example: 'Renewable energy has become a lucrative sector for institutional investors.' },
+        { word: 'Disparity', pos: 'noun • Band 8.0', def: 'A great difference or inequality.', uz: 'Tafovut, tengsizlik', example: 'Policymakers aim to narrow the economic disparity between rural and urban areas.' },
+        { word: 'Subsidize', pos: 'verb • Band 8.0', def: 'Support an organization or activity financially.', uz: 'Moliyaviy yordam (subsidiya) bermoq', example: 'Many governments subsidize electric vehicles to accelerate adoption.' },
+        { word: 'Prosperity', pos: 'noun • Band 7.5', def: 'The state of being prosperous; wealth and success.', uz: 'Farovonlik, ravnaq', example: 'Investment in education is a cornerstone of long-term national prosperity.' }
+      ]
+    };
+
+    let activeDeckName = 'Environment';
+    let currentCardIndex = 0;
+    let isCardFlipped = false;
+
+    function getActiveDeckWords() {
+      if (activeDeckName === 'My Saved Words') {
+        const saved = JSON.parse(localStorage.getItem('bb_saved_words') || '[]');
+        return saved.length > 0 ? saved : [
+          { word: 'Click Any Word in Reading!', pos: 'tip', def: 'Go to Smart Reading and click any word to save it here.', uz: 'Smart Reading bo‘limida so‘z ustiga bosing', example: 'Your personal dictionary will appear right here.' }
+        ];
+      }
+      return builtInDecks[activeDeckName] || [];
+    }
+
+    function renderVocabDecks() {
+      const savedCount = JSON.parse(localStorage.getItem('bb_saved_words') || '[]').length;
+      const deckNames = [...Object.keys(builtInDecks), 'My Saved Words'];
+      document.getElementById('vocab-deck-pills').innerHTML = deckNames.map(name => {
+        const active = name === activeDeckName;
+        const badge = name === 'My Saved Words' ? ` (${savedCount})` : '';
+        return `<button onclick="selectVocabDeck('${name}')" class="px-4 py-2 rounded-xl text-xs font-bold transition-all ${active ? 'bg-brand-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'}">${name}${badge}</button>`;
+      }).join('');
+      renderFlashcard();
+    }
+
+    function selectVocabDeck(name) {
+      activeDeckName = name;
+      currentCardIndex = 0;
+      isCardFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      renderVocabDecks();
+      if (!document.getElementById('vocab-quiz-stage').classList.contains('hidden')) {
+        startVocabQuiz();
+      }
+    }
+
+    function renderFlashcard() {
+      const words = getActiveDeckWords();
+      if (currentCardIndex >= words.length) currentCardIndex = 0;
+      const item = words[currentCardIndex];
+
+      document.getElementById('card-counter').textContent = `Card ${currentCardIndex + 1} of ${words.length}`;
+      document.getElementById('fc-category-badge').textContent = activeDeckName;
+      document.getElementById('fc-word').textContent = item.word;
+      document.getElementById('fc-pos').textContent = item.pos || 'academic';
+      document.getElementById('fc-def').textContent = item.def;
+      document.getElementById('fc-uz').textContent = item.uz;
+      document.getElementById('fc-example').textContent = item.example || '';
+
+      const mastered = JSON.parse(localStorage.getItem('bb_mastered') || '[]');
+      document.getElementById('mastered-counter').textContent = `Mastered: ${mastered.length}`;
+      const isMastered = mastered.includes(item.word);
+      const mBtn = document.getElementById('fc-master-btn');
+      mBtn.textContent = isMastered ? '★ Mastered (Click to Unmark)' : '✓ Mark as Mastered';
+    }
+
+    function flipFlashcard() {
+      isCardFlipped = !isCardFlipped;
+      document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', isCardFlipped);
+    }
+
+    function nextFlashcard() {
+      const words = getActiveDeckWords();
+      currentCardIndex = (currentCardIndex + 1) % words.length;
+      isCardFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      const words = getActiveDeckWords();
+      currentCardIndex = (currentCardIndex - 1 + words.length) % words.length;
+      isCardFlipped = false;
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      renderFlashcard();
+    }
+
+    function speakFlashcardWord() {
+      const words = getActiveDeckWords();
+      speakText(words[currentCardIndex].word);
+    }
+
+    function toggleMasteredCurrentCard() {
+      const words = getActiveDeckWords();
+      const word = words[currentCardIndex].word;
+      let mastered = JSON.parse(localStorage.getItem('bb_mastered') || '[]');
+      if (mastered.includes(word)) {
+        mastered = mastered.filter(w => w !== word);
+      } else {
+        mastered.push(word);
+        showToast(`"${word}" marked as mastered!`, 'success');
+      }
+      localStorage.setItem('bb_mastered', JSON.stringify(mastered));
+      renderFlashcard();
+    }
+
+    function setVocabMode(mode) {
+      const cardsStage = document.getElementById('vocab-cards-stage');
+      const quizStage = document.getElementById('vocab-quiz-stage');
+      if (mode === 'cards') {
+        cardsStage.classList.remove('hidden');
+        quizStage.classList.add('hidden');
+        document.getElementById('vocab-mode-cards').className = 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm';
+        document.getElementById('vocab-mode-quiz').className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      } else {
+        cardsStage.classList.add('hidden');
+        quizStage.classList.remove('hidden');
+        document.getElementById('vocab-mode-quiz').className = 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm';
+        document.getElementById('vocab-mode-cards').className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+        startVocabQuiz();
+      }
+    }
+
+    function startVocabQuiz() {
+      const allWords = Object.values(builtInDecks).flat();
+      const deckWords = builtInDecks[activeDeckName] || builtInDecks.Environment;
+      const questions = deckWords.slice(0, 5).map(target => {
+        const distractors = allWords
+          .filter(w => w.word !== target.word)
+          .sort(() => 0.5 - Math.random())
+          .slice(0, 2)
+          .map(d => d.def);
+        const options = [target.def, ...distractors].sort(() => 0.5 - Math.random());
+        return { word: target.word, correct: target.def, options };
+      });
+
+      const container = document.getElementById('vocab-quiz-container');
+      container.innerHTML = `
+        <div class="space-y-5">
+          <h3 class="font-bold text-base">Quick 5-Word Academic Challenge (${activeDeckName})</h3>
+          ${questions.map((q, idx) => `
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+              <div class="font-bold text-sm text-brand-600 dark:text-brand-400">${idx + 1}. What is the meaning of "${escapeHtml(q.word)}"?</div>
+              ${q.options.map(opt => `
+                <label class="flex items-start gap-2 text-xs sm:text-sm p-2 rounded-lg hover:bg-white dark:hover:bg-slate-800 cursor-pointer">
+                  <input type="radio" name="vq_${idx}" value="${escapeHtml(opt)}" class="mt-1 accent-brand-600" />
+                  <span>${escapeHtml(opt)}</span>
+                </label>
+              `).join('')}
+              <div id="vq_res_${idx}" class="hidden text-xs font-semibold pt-1"></div>
+            </div>
+          `).join('')}
+          <button onclick='submitVocabQuiz(${JSON.stringify(questions).replace(/'/g, "&#39;")})' class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">Submit Quiz</button>
+        </div>
+      `;
+    }
+
+    function submitVocabQuiz(questions) {
+      let correctCount = 0;
+      questions.forEach((q, idx) => {
+        const chosen = document.querySelector(`input[name="vq_${idx}"]:checked`);
+        const resEl = document.getElementById(`vq_res_${idx}`);
+        resEl.classList.remove('hidden');
+        if (chosen && chosen.value === q.correct) {
+          correctCount++;
+          resEl.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400 pt-1';
+          resEl.textContent = '✅ Correct!';
+        } else {
+          resEl.className = 'text-xs font-semibold text-rose-600 dark:text-rose-400 pt-1';
+          resEl.textContent = `❌ Correct meaning: ${q.correct}`;
+        }
+      });
+      showToast(`Quiz score: ${correctCount} / ${questions.length}!`, 'success');
+    }
+
+    // =====================================================================
+    // MODULE 5: OFFICIAL IELTS BAND CALCULATOR & STUDY HISTORY
+    // =====================================================================
+    function roundIELTSBand(avg) {
+      const whole = Math.floor(avg);
+      const frac = avg - whole;
+      if (frac < 0.25) return whole;
+      if (frac < 0.75) return whole + 0.5;
+      return whole + 1.0;
+    }
+
+    function recalculateOverallBand() {
+      const l = parseFloat(document.getElementById('slider-listening').value);
+      const r = parseFloat(document.getElementById('slider-reading').value);
+      const w = parseFloat(document.getElementById('slider-writing').value);
+      const s = parseFloat(document.getElementById('slider-speaking').value);
+
+      document.getElementById('val-listening').textContent = l.toFixed(1);
+      document.getElementById('val-reading').textContent = r.toFixed(1);
+      document.getElementById('val-writing').textContent = w.toFixed(1);
+      document.getElementById('val-speaking').textContent = s.toFixed(1);
+
+      const rawAvg = (l + r + w + s) / 4;
+      const overall = roundIELTSBand(rawAvg);
+      document.getElementById('calc-overall-display').textContent = overall.toFixed(1);
+
+      let cefr = 'CEFR B2 • Competent';
+      if (overall >= 8.5) cefr = 'CEFR C2 • Expert User';
+      else if (overall >= 7.0) cefr = 'CEFR C1 • Very Good User';
+      else if (overall >= 5.5) cefr = 'CEFR B2 • Modest/Competent';
+      else cefr = 'CEFR B1 • Developing';
+      document.getElementById('calc-cefr-badge').textContent = cefr;
+
+      // Target Gap Analysis
+      const target = parseFloat(document.getElementById('target-band-select').value);
+      const scores = [
+        { name: 'Listening', val: l },
+        { name: 'Reading', val: r },
+        { name: 'Writing', val: w },
+        { name: 'Speaking', val: s }
+      ];
+      const weakest = scores.reduce((min, cur) => cur.val < min.val ? cur : min, scores[0]);
+      const gapBox = document.getElementById('gap-analysis-box');
+
+      if (overall >= target) {
+        gapBox.innerHTML = `<div class="font-bold text-emerald-600 dark:text-emerald-400">🎉 Target Achieved! (Raw Average: ${rawAvg.toFixed(2)})</div><p class="text-slate-600 dark:text-slate-300">Your current scores meet or exceed your Band ${target.toFixed(1)} goal.</p>`;
+      } else {
+        const neededTotal = (target - 0.25) * 4;
+        const pointsNeeded = Math.max(0.5, (neededTotal - (l + r + w + s))).toFixed(1);
+        gapBox.innerHTML = `<div class="font-bold text-amber-600 dark:text-amber-400">🎯 Gap to Band ${target.toFixed(1)} (Raw Avg: ${rawAvg.toFixed(2)})</div><p class="text-slate-600 dark:text-slate-300">You need <strong>+${pointsNeeded}</strong> combined band points across sections. Focus first on <strong>${weakest.name} (${weakest.val.toFixed(1)})</strong> in our AI Lab!</p>`;
+      }
+    }
+
+    function saveHistoryItem(item) {
+      const history = JSON.parse(localStorage.getItem('bb_history') || '[]');
+      history.unshift(item);
+      localStorage.setItem('bb_history', JSON.stringify(history.slice(0, 20)));
+      refreshDashboardStats();
+    }
+
+    function refreshDashboardStats() {
+      const history = JSON.parse(localStorage.getItem('bb_history') || '[]');
+      const savedWords = JSON.parse(localStorage.getItem('bb_saved_words') || '[]');
+
+      document.getElementById('stat-essays-count').textContent = history.filter(h => h.type.startsWith('Writing')).length;
+      document.getElementById('stat-saved-words').textContent = savedWords.length;
+      document.getElementById('stat-reading-done').textContent = history.filter(h => h.type === 'Academic Reading').length;
+
+      const listEl = document.getElementById('history-list');
+      if (history.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No graded essays or readings yet. Try evaluating a sample essay in Writing Lab!</div>`;
+      } else {
+        listEl.innerHTML = history.map(h => `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-800 dark:text-slate-200">${escapeHtml(h.type)} — ${escapeHtml(h.title)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(h.date)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-extrabold">${escapeHtml(h.score)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function clearStudyHistory() {
+      localStorage.removeItem('bb_history');
+      refreshDashboardStats();
+      showToast('Study history cleared.', 'info');
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Initialize All Modules on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      setLanguage(currentLang);
+      selectWritingTask('task1');
+      initReadingModule();
+      initSpeakingModule();
+      renderVocabDecks();
+      recalculateOverallBand();
+      refreshDashboardStats();
+      switchTab('writing');
+    });
+  </script>
+
+  <script>
+    // BandBoost account and owner tools.
+    (() => {
+      const cfg = window.BANDBOOST_CONFIG || {};
+      const ready = cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY &&
+        !cfg.SUPABASE_URL.includes('YOUR_PROJECT_ID') && !cfg.SUPABASE_ANON_KEY.includes('YOUR_');
+      document.body.classList.add('auth-locked');
+      const authScreen = document.getElementById('auth-screen');
+      const authMessage = document.getElementById('auth-message');
+      let authMode = 'login';
+      let currentProfile = null;
+
+      function message(text, isError = false) {
+        authMessage.textContent = text;
+        authMessage.className = `mt-4 min-h-5 text-center text-xs ${isError ? 'text-rose-600' : 'text-slate-500'}`;
+      }
+      function setMode(mode) {
+        authMode = mode;
+        document.getElementById('auth-name-wrap').classList.toggle('hidden', mode !== 'register');
+        document.getElementById('auth-tab-login').className = mode === 'login' ? 'rounded-lg bg-white px-3 py-2 text-sm font-bold text-brand-600 shadow dark:bg-slate-700' : 'rounded-lg px-3 py-2 text-sm font-bold text-slate-500';
+        document.getElementById('auth-tab-register').className = mode === 'register' ? 'rounded-lg bg-white px-3 py-2 text-sm font-bold text-brand-600 shadow dark:bg-slate-700' : 'rounded-lg px-3 py-2 text-sm font-bold text-slate-500';
+        document.getElementById('auth-submit').textContent = mode === 'login' ? 'Sign in' : 'Create student account';
+        document.getElementById('auth-password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+        message(mode === 'login' ? 'Sign in to access your IELTS workspace.' : 'Create a student account. Admin access is assigned privately by the owner.');
+      }
+      function escapeText(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      }
+      async function getProfile(user) {
+        let { data, error } = await window.bbSupabase.from('profiles').select('id,email,display_name,role').eq('id', user.id).maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          const created = await window.bbSupabase.from('profiles').insert({ id: user.id, email: user.email, display_name: user.user_metadata?.display_name || 'Student', role: 'student' }).select().single();
+          if (created.error) throw created.error;
+          data = created.data;
+        }
+        return data;
+      }
+      async function showUser(user) {
+        try {
+          currentProfile = await getProfile(user);
+          document.body.classList.remove('auth-locked');
+          authScreen.classList.add('hidden');
+          const controls = document.getElementById('account-controls');
+          controls.classList.remove('hidden'); controls.classList.add('flex');
+          document.getElementById('account-label').textContent = currentProfile.display_name || currentProfile.email;
+          document.getElementById('admin-open').classList.toggle('hidden', currentProfile.role !== 'admin');
+          if (currentProfile.role === 'admin') await loadAdminPanel();
+        } catch (error) {
+          console.error(error); message('Could not load your profile. Check the database setup and try again.', true);
+        }
+      }
+      async function loadAdminPanel() {
+        if (!currentProfile || currentProfile.role !== 'admin') return;
+        const db = window.bbSupabase;
+        const [students, history, content] = await Promise.all([
+          db.from('profiles').select('id,email,display_name,created_at,role').eq('role','student').order('created_at',{ascending:false}).limit(100),
+          db.from('study_history').select('activity_type,title,score,created_at,user_id').order('created_at',{ascending:false}).limit(100),
+          db.from('platform_content').select('id,content_type,title,is_published,created_at').order('created_at',{ascending:false}).limit(100)
+        ]);
+        if (students.error || history.error || content.error) { console.error(students.error || history.error || content.error); showToast('Admin data could not be loaded. Check Supabase policies.', 'error'); return; }
+        document.getElementById('admin-student-count').textContent = students.data.length;
+        document.getElementById('admin-attempt-count').textContent = history.data.length;
+        document.getElementById('admin-content-count').textContent = content.data.filter(x => x.is_published).length;
+        document.getElementById('admin-students').innerHTML = students.data.length ? students.data.map(x => `<div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800"><div class="font-bold">${escapeText(x.display_name || 'Student')}</div><div class="text-xs text-slate-500">${escapeText(x.email)}</div><div class="mt-1 text-[11px] text-slate-400">Joined ${new Date(x.created_at).toLocaleDateString()}</div></div>`).join('') : '<p class="text-sm text-slate-500">No students yet.</p>';
+        document.getElementById('admin-history').innerHTML = history.data.length ? history.data.map(x => `<div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800"><div class="font-bold">${escapeText(x.activity_type)} — ${escapeText(x.title)}</div><div class="text-xs text-slate-500">${escapeText(x.score)} · ${new Date(x.created_at).toLocaleString()}</div></div>`).join('') : '<p class="text-sm text-slate-500">No student activity yet.</p>';
+        document.getElementById('admin-content-list').innerHTML = content.data.length ? content.data.map(x => `<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"><div class="min-w-0"><div class="truncate font-bold">${escapeText(x.title)}</div><div class="text-xs text-slate-500">${escapeText(x.content_type)} · ${x.is_published ? 'Published' : 'Draft'}</div></div><button data-delete-content="${x.id}" class="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 dark:bg-rose-950/30">Delete</button></div>`).join('') : '<p class="text-sm text-slate-500">No content yet.</p>';
+      }
+      async function persistHistory(item) {
+        if (!currentProfile || !window.bbSupabase) return;
+        const { error } = await window.bbSupabase.from('study_history').insert({ user_id: currentProfile.id, activity_type: item.type, title: item.title, score: item.score, details: item });
+        if (error) console.error('History sync failed:', error);
+      }
+
+      document.getElementById('auth-tab-login').addEventListener('click', () => setMode('login'));
+      document.getElementById('auth-tab-register').addEventListener('click', () => setMode('register'));
+      document.getElementById('auth-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!ready) return message('First add your Supabase URL and anon key to config.js.', true);
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const name = document.getElementById('auth-name').value.trim();
+        const button = document.getElementById('auth-submit'); button.disabled = true; button.textContent = 'Please wait…';
+        try {
+          if (authMode === 'register') {
+            const { data, error } = await window.bbSupabase.auth.signUp({ email, password, options: { data: { display_name: name || 'Student' } } });
+            if (error) throw error;
+            if (data.session) await showUser(data.user);
+            else message('Account created. Check your email to confirm, then sign in.');
+          } else {
+            const { data, error } = await window.bbSupabase.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            await showUser(data.user);
+          }
+        } catch (error) { message(error.message || 'Authentication failed.', true); }
+        finally { button.disabled = false; button.textContent = authMode === 'login' ? 'Sign in' : 'Create student account'; }
+      });
+      document.getElementById('signout-btn').addEventListener('click', async () => { await window.bbSupabase.auth.signOut(); location.reload(); });
+      document.getElementById('admin-open').addEventListener('click', async () => { if (currentProfile?.role !== 'admin') return; document.getElementById('admin-panel').classList.remove('hidden'); await loadAdminPanel(); });
+      document.getElementById('admin-close').addEventListener('click', () => document.getElementById('admin-panel').classList.add('hidden'));
+      document.getElementById('content-form').addEventListener('submit', async (event) => {
+        event.preventDefault(); if (currentProfile?.role !== 'admin') return;
+        const row = { content_type: document.getElementById('content-type').value, title: document.getElementById('content-title').value.trim(), body: document.getElementById('content-body').value.trim(), is_published: document.getElementById('content-published').checked };
+        const { error } = await window.bbSupabase.from('platform_content').insert(row);
+        if (error) { showToast(error.message, 'error'); return; }
+        event.target.reset(); document.getElementById('content-published').checked = true; showToast('Content added.', 'success'); await loadAdminPanel();
+      });
+      document.getElementById('admin-content-list').addEventListener('click', async (event) => {
+        const button = event.target.closest('[data-delete-content]'); if (!button || currentProfile?.role !== 'admin') return;
+        const { error } = await window.bbSupabase.from('platform_content').delete().eq('id', Number(button.dataset.deleteContent));
+        if (error) showToast(error.message, 'error'); else { showToast('Content deleted.', 'success'); await loadAdminPanel(); }
+      });
+
+      if (!ready || !window.supabase?.createClient) {
+        message('Setup required: enter your Supabase URL and anon key in config.js.', true);
+        return;
+      }
+      window.bbSupabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      // Save each new IELTS result to the signed-in student's private account.
+      const originalSaveHistoryItem = window.saveHistoryItem;
+      if (typeof originalSaveHistoryItem === 'function') {
+        window.saveHistoryItem = function(item) { originalSaveHistoryItem(item); void persistHistory(item); };
+      }
+      window.bbSupabase.auth.getSession().then(({ data }) => { if (data.session?.user) void showUser(data.session.user); });
+      window.bbSupabase.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) void showUser(session.user);
+      });
+    })();
+  </script>
+</body>
+</html>
