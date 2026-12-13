@@ -673,7 +673,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./config.js"></script>
+  <script src="/config.js"></script>
 
   <!-- Authentication screen -->
   <section id="auth-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 p-4">
@@ -718,18 +718,24 @@
        APPLICATION JAVASCRIPT LOGIC
   ====================================================================== -->
   <script>
-    // AI calls go through a Supabase Edge Function. The Gemini key stays on the server.
     async function callGeminiWithRetry(payload, maxRetries = 2) {
-      if (!window.bbSupabase) throw new Error('Please sign in first.');
-      let delay = 900;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const { data, error } = await window.bbSupabase.functions.invoke('ai-evaluate', { body: payload });
-        if (!error) return data;
-        if (attempt === maxRetries) throw error;
-        await new Promise(resolve => setTimeout(resolve, delay));
-        delay *= 2;
-      }
-    }
+  if (!window.bbSupabase) throw new Error('Please sign in first.');
+  let delay = 900;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const { data, error } = await window.bbSupabase.functions.invoke(
+      'smart-responder',
+      { body: payload }
+    );
+
+    if (!error) return data;
+
+    if (attempt === maxRetries) throw error;
+
+    await new Promise(resolve => setTimeout(resolve, delay));
+    delay *= 2;
+  }
+}
 
     // Toast Notification Helper
     function showToast(message, type = 'info') {
@@ -2169,65 +2175,65 @@
         }
       }
       async function loadAdminPanel() {
-        if (!currentProfile || currentProfile.role !== 'admin') return;
-        const db = window.bbSupabase;
-        const [students, history, content] = await Promise.all([
-          db.from('profiles').select('id,email,display_name,created_at,role').eq('role','student').order('created_at',{ascending:false}).limit(100),
-          db.from('study_history').select('activity_type,title,score,created_at,user_id').order('created_at',{ascending:false}).limit(100),
-          db.from('platform_content').select('id,content_type,title,is_published,created_at').order('created_at',{ascending:false}).limit(100)
-        ]);
-        if (students.error || history.error || content.error) { console.error(students.error || history.error || content.error); showToast('Admin data could not be loaded. Check Supabase policies.', 'error'); return; }
-        document.getElementById('admin-student-count').textContent = students.data.length;
-        document.getElementById('admin-attempt-count').textContent = history.data.length;
-        document.getElementById('admin-content-count').textContent = content.data.filter(x => x.is_published).length;
-        document.getElementById('admin-students').innerHTML = students.data.length ? students.data.map(x => `<div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800"><div class="font-bold">${escapeText(x.display_name || 'Student')}</div><div class="text-xs text-slate-500">${escapeText(x.email)}</div><div class="mt-1 text-[11px] text-slate-400">Joined ${new Date(x.created_at).toLocaleDateString()}</div></div>`).join('') : '<p class="text-sm text-slate-500">No students yet.</p>';
-        document.getElementById('admin-history').innerHTML = history.data.length ? history.data.map(x => `<div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800"><div class="font-bold">${escapeText(x.activity_type)} — ${escapeText(x.title)}</div><div class="text-xs text-slate-500">${escapeText(x.score)} · ${new Date(x.created_at).toLocaleString()}</div></div>`).join('') : '<p class="text-sm text-slate-500">No student activity yet.</p>';
-        document.getElementById('admin-content-list').innerHTML = content.data.length ? content.data.map(x => `<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"><div class="min-w-0"><div class="truncate font-bold">${escapeText(x.title)}</div><div class="text-xs text-slate-500">${escapeText(x.content_type)} · ${x.is_published ? 'Published' : 'Draft'}</div></div><button data-delete-content="${x.id}" class="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 dark:bg-rose-950/30">Delete</button></div>`).join('') : '<p class="text-sm text-slate-500">No content yet.</p>';
-      }
-      async function persistHistory(item) {
-        if (!currentProfile || !window.bbSupabase) return;
-        const { error } = await window.bbSupabase.from('study_history').insert({ user_id: currentProfile.id, activity_type: item.type, title: item.title, score: item.score, details: item });
-        if (error) console.error('History sync failed:', error);
-      }
+          if (!currentProfile || currentProfile.role !== 'admin') return;
+          const db = window.bbSupabase;
+          const [students, history, content] = await Promise.all([
+            db.from('profiles').select('id,email,display_name,created_at,role').eq('role','student').order('created_at',{ascending:false}).limit(100),
+            db.from('study_history').select('activity_type,title,score,created_at,user_id').order('created_at',{ascending:false}).limit(100),
+            db.from('platform_content').select('id,content_type,title,is_published,created_at').order('created_at',{ascending:false}).limit(100)
+          ]);
+          if (students.error || history.error || content.error) { console.error(students.error || history.error || content.error); showToast('Admin data could not be loaded. Check Supabase policies.', 'error'); return; }
+          document.getElementById('admin-student-count').textContent = students.data.length;
+          document.getElementById('admin-attempt-count').textContent = history.data.length;
+          document.getElementById('admin-content-count').textContent = content.data.filter(x => x.is_published).length;
+          document.getElementById('admin-students').innerHTML = students.data.length ? students.data.map(x => `<div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800"><div class="font-bold">${escapeText(x.display_name || 'Student')}</div><div class="text-xs text-slate-500">${escapeText(x.email)}</div><div class="mt-1 text-[11px] text-slate-400">Joined ${new Date(x.created_at).toLocaleDateString()}</div></div>`).join('') : '<p class="text-sm text-slate-500">No students yet.</p>';
+          document.getElementById('admin-history').innerHTML = history.data.length ? history.data.map(x => `<div class="rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-800"><div class="font-bold">${escapeText(x.activity_type)} — ${escapeText(x.title)}</div><div class="text-xs text-slate-500">${escapeText(x.score)} · ${new Date(x.created_at).toLocaleString()}</div></div>`).join('') : '<p class="text-sm text-slate-500">No student activity yet.</p>';
+          document.getElementById('admin-content-list').innerHTML = content.data.length ? content.data.map(x => `<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"><div class="min-w-0"><div class="truncate font-bold">${escapeText(x.title)}</div><div class="text-xs text-slate-500">${escapeText(x.content_type)} · ${x.is_published ? 'Published' : 'Draft'}</div></div><button data-delete-content="${x.id}" class="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-600 dark:bg-rose-950/30">Delete</button></div>`).join('') : '<p class="text-sm text-slate-500">No content yet.</p>';
+        }
+        async function persistHistory(item) {
+          if (!currentProfile || !window.bbSupabase) return;
+          const { error } = await window.bbSupabase.from('study_history').insert({ user_id: currentProfile.id, activity_type: item.type, title: item.title, score: item.score, details: item });
+          if (error) console.error('History sync failed:', error);
+        }
 
-      document.getElementById('auth-tab-login').addEventListener('click', () => setMode('login'));
-      document.getElementById('auth-tab-register').addEventListener('click', () => setMode('register'));
-      document.getElementById('auth-form').addEventListener('submit', async (event) => {
-        event.preventDefault();
-        if (!ready) return message('First add your Supabase URL and anon key to config.js.', true);
-        const email = document.getElementById('auth-email').value.trim();
-        const password = document.getElementById('auth-password').value;
-        const name = document.getElementById('auth-name').value.trim();
-        const button = document.getElementById('auth-submit'); button.disabled = true; button.textContent = 'Please wait…';
-        try {
-          if (authMode === 'register') {
-            const { data, error } = await window.bbSupabase.auth.signUp({ email, password, options: { data: { display_name: name || 'Student' } } });
-            if (error) throw error;
-            if (data.session) await showUser(data.user);
-            else message('Account created. Check your email to confirm, then sign in.');
-          } else {
-            const { data, error } = await window.bbSupabase.auth.signInWithPassword({ email, password });
-            if (error) throw error;
-            await showUser(data.user);
-          }
-        } catch (error) { message(error.message || 'Authentication failed.', true); }
-        finally { button.disabled = false; button.textContent = authMode === 'login' ? 'Sign in' : 'Create student account'; }
-      });
-      document.getElementById('signout-btn').addEventListener('click', async () => { await window.bbSupabase.auth.signOut(); location.reload(); });
-      document.getElementById('admin-open').addEventListener('click', async () => { if (currentProfile?.role !== 'admin') return; document.getElementById('admin-panel').classList.remove('hidden'); await loadAdminPanel(); });
-      document.getElementById('admin-close').addEventListener('click', () => document.getElementById('admin-panel').classList.add('hidden'));
-      document.getElementById('content-form').addEventListener('submit', async (event) => {
-        event.preventDefault(); if (currentProfile?.role !== 'admin') return;
-        const row = { content_type: document.getElementById('content-type').value, title: document.getElementById('content-title').value.trim(), body: document.getElementById('content-body').value.trim(), is_published: document.getElementById('content-published').checked };
-        const { error } = await window.bbSupabase.from('platform_content').insert(row);
-        if (error) { showToast(error.message, 'error'); return; }
-        event.target.reset(); document.getElementById('content-published').checked = true; showToast('Content added.', 'success'); await loadAdminPanel();
-      });
-      document.getElementById('admin-content-list').addEventListener('click', async (event) => {
-        const button = event.target.closest('[data-delete-content]'); if (!button || currentProfile?.role !== 'admin') return;
-        const { error } = await window.bbSupabase.from('platform_content').delete().eq('id', Number(button.dataset.deleteContent));
-        if (error) showToast(error.message, 'error'); else { showToast('Content deleted.', 'success'); await loadAdminPanel(); }
-      });
+        document.getElementById('auth-tab-login').addEventListener('click', () => setMode('login'));
+        document.getElementById('auth-tab-register').addEventListener('click', () => setMode('register'));
+        document.getElementById('auth-form').addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (!ready) return message('First add your Supabase URL and anon key to config.js.', true);
+          const email = document.getElementById('auth-email').value.trim();
+          const password = document.getElementById('auth-password').value;
+          const name = document.getElementById('auth-name').value.trim();
+          const button = document.getElementById('auth-submit'); button.disabled = true; button.textContent = 'Please wait…';
+          try {
+            if (authMode === 'register') {
+              const { data, error } = await window.bbSupabase.auth.signUp({ email, password, options: { data: { display_name: name || 'Student' } } });
+              if (error) throw error;
+              if (data.session) await showUser(data.user);
+              else message('Account created. Check your email to confirm, then sign in.');
+            } else {
+              const { data, error } = await window.bbSupabase.auth.signInWithPassword({ email, password });
+              if (error) throw error;
+              await showUser(data.user);
+            }
+          } catch (error) { message(error.message || 'Authentication failed.', true); }
+          finally { button.disabled = false; button.textContent = authMode === 'login' ? 'Sign in' : 'Create student account'; }
+        });
+        document.getElementById('signout-btn').addEventListener('click', async () => { await window.bbSupabase.auth.signOut(); location.reload(); });
+        document.getElementById('admin-open').addEventListener('click', async () => { if (currentProfile?.role !== 'admin') return; document.getElementById('admin-panel').classList.remove('hidden'); await loadAdminPanel(); });
+        document.getElementById('admin-close').addEventListener('click', () => document.getElementById('admin-panel').classList.add('hidden'));
+        document.getElementById('content-form').addEventListener('submit', async (event) => {
+          event.preventDefault(); if (currentProfile?.role !== 'admin') return;
+          const row = { content_type: document.getElementById('content-type').value, title: document.getElementById('content-title').value.trim(), body: document.getElementById('content-body').value.trim(), is_published: document.getElementById('content-published').checked };
+          const { error } = await window.bbSupabase.from('platform_content').insert(row);
+          if (error) { showToast(error.message, 'error'); return; }
+          event.target.reset(); document.getElementById('content-published').checked = true; showToast('Content added.', 'success'); await loadAdminPanel();
+        });
+        document.getElementById('admin-content-list').addEventListener('click', async (event) => {
+          const button = event.target.closest('[data-delete-content]'); if (!button || currentProfile?.role !== 'admin') return;
+          const { error } = await window.bbSupabase.from('platform_content').delete().eq('id', Number(button.dataset.deleteContent));
+          if (error) showToast(error.message, 'error'); else { showToast('Content deleted.', 'success'); await loadAdminPanel(); }
+        });
 
       if (!ready || !window.supabase?.createClient) {
         message('Setup required: enter your Supabase URL and anon key in config.js.', true);
